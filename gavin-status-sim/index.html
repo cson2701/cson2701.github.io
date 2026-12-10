@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>gavin-status simulator</title>
+<style>
+  body { background: #f3f3f3; margin: 24px; font: 14px -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif; color: #333; }
+  .controls { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .controls label { display: flex; gap: 6px; align-items: center; }
+  .clock { font: 600 15px ui-monospace, 'SF Mono', monospace; min-width: 260px; }
+  .card { display: inline-flex; align-items: center; background: var(--card); border: 1px solid #2c2447; border-radius: 12px; padding-right: 24px; overflow: hidden; }
+  .sign { width: 312px; height: 120px; flex: none; cursor: pointer; }
+  .sign svg { display: block; }
+  .info { display: flex; flex-direction: column; gap: 4px; padding-left: 16px; min-width: 430px; }
+  .head { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .face { color: #00e5ff; font-weight: 700; }
+  .phrase { font-weight: 600; font-style: italic; }
+  .meter { display: flex; gap: 8px; align-items: center; padding: 0 4px; border-radius: 4px; }
+  .meter:hover { background: #1c1730; }
+  .label { width: 40px; font-size: 11px; font-weight: 600; color: #8f86b3; }
+  .track { position: relative; width: 120px; height: 6px; background: #2a2342; }
+  .meter:hover .track { background: #3a3160; }
+  .fill { position: absolute; left: 0; top: 0; height: 100%; display: flex; justify-content: flex-end; }
+  .tip { width: 4px; height: 100%; }
+  .pct { width: 40px; text-align: right; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .reset { font-size: 11px; color: #8f86b3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .note { margin-top: 14px; color: #777; font-size: 12px; max-width: 860px; }
+</style>
+</head>
+<body>
+<div class="controls">
+  <button id="play">Pause</button>
+  <label>Speed <input id="speed" type="range" min="1" max="48" value="12"> <span id="speedText"></span></label>
+  <label><input id="working" type="checkbox"> Working</label>
+  <label>Style <select id="style"><option value="neon">neon</option><option value="bold">bold</option></select></label>
+  <label>Jump to <select id="jump">
+    <option value="">…</option>
+    <option value="2026-11-15T23:59">15 Nov (before countdown)</option>
+    <option value="2026-11-16T11:30">16 Nov 11:30 (countdown starts)</option>
+    <option value="2026-12-10T11:00">10 Dec (today-ish)</option>
+    <option value="2026-12-15T09:00">15 Dec (tomorrow!)</option>
+    <option value="2026-12-15T23:55">15 Dec 23:55 (party flip)</option>
+    <option value="2027-01-17T23:50">17 Jan 23:50 (party ends)</option>
+  </select></label>
+</div>
+<div class="clock" id="clock"></div>
+<div style="height:10px"></div>
+<div class="card" id="card">
+  <div class="sign" id="sign" title="Click to burst"></div>
+  <div class="info" id="info"></div>
+</div>
+<div class="note">Simulated clock: one real second advances <b id="hours"></b> hours. Usage meters (ctx, 5h, week) sweep 0–100% on their own cycles so you can watch the colours move. Click the sign to fire the tap burst. The sign and all text, colours and dates come from the mod's own <code>lines.ts</code>; the card layout around them is an HTML copy of the app's layout.</div>
+<script src="lines.js"></script>
+<script>
+const $ = id => document.getElementById(id)
+document.documentElement.style.setProperty('--card', GS.CARD)
+
+let simNow = new Date('2026-11-10T09:00').getTime()
+let playing = true
+let last = performance.now()
+let lastSvg = ''
+let burst = null
+const SEED = 4242
+
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play' }
+$('jump').onchange = e => { if (e.target.value) simNow = new Date(e.target.value).getTime(); e.target.value = '' }
+$('sign').onclick = ev => {
+  const r = ev.currentTarget.getBoundingClientRect()
+  burst = { seed: Math.floor(Math.random() * 1e9) + 1, fx: (ev.clientX - r.left) / r.width, fy: (ev.clientY - r.top) / r.height, until: performance.now() + 2600 }
+  lastSvg = ''
+}
+
+const wave = (t, periodHours, phase) => {
+  const x = ((t / 3600000) / periodHours + phase) % 1
+  return x < 0.5 ? x * 200 : (1 - x) * 200
+}
+
+function frame(nowReal) {
+  const dt = nowReal - last
+  last = nowReal
+  const hoursPerSec = Number($('speed').value)
+  $('speedText').textContent = hoursPerSec + ' h/s'
+  $('hours').textContent = hoursPerSec
+  if (playing) simNow += dt * hoursPerSec * 3600
+
+  const ctx = wave(simNow, 30, 0)
+  const five = wave(simNow, 10, 0.3)
+  const week = wave(simNow, 160, 0.6)
+  const fiveReset = new Date(simNow + (5 - ((simNow / 3600000) % 5)) * 3600000).toISOString()
+  const weekReset = new Date(simNow + (168 - ((simNow / 3600000) % 168)) * 3600000).toISOString()
+  const snap = {
+    model: '', dir: '', ctx,
+    limits: [
+      { kind: 'five_hour', percent: five, resetsAt: fiveReset },
+      { kind: 'seven_day', percent: week, resetsAt: weekReset },
+    ],
+  }
+
+  const d = new Date(simNow)
+  $('clock').textContent = d.toLocaleString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+
+  const isWorking = $('working').checked
+  let rows = GS.buildRows(simNow, snap, isWorking, 1)
+  if (burst && nowReal > burst.until) { burst = null; lastSvg = '' }
+  const base = GS.wordmarkSvg(rows, isWorking, SEED, $('style').value)
+  const svg = burst ? GS.burstSvg(base.source, burst.seed, burst.fx, burst.fy) : base.source
+  if (svg !== lastSvg) { $('sign').innerHTML = svg; lastSvg = svg }
+
+  const info = GS.buildInfo(simNow, snap)
+  $('info').innerHTML =
+    `<div class="head"><span class="face">${info.face}</span><span class="phrase" style="color:${info.phraseColor}">${info.phrase}</span></div>` +
+    info.meters.map(m => {
+      const pct = Math.max(0, Math.min(100, Math.round(m.percent)))
+      const fill = pct > 0
+        ? `<div class="fill" style="width:${pct}%;background:${m.color};box-shadow:0 0 8px ${m.color}"><div class="tip" style="background:${GS.lighten(m.color, 0.55)}"></div></div>`
+        : ''
+      const reset = m.left !== undefined ? `<span class="reset">${m.left}  ·  ${m.clock}</span>` : ''
+      return `<div class="meter"><span class="label">${m.label.toUpperCase()}</span><div class="track">${fill}</div><span class="pct" style="color:${m.color}">${pct}%</span>${reset}</div>`
+    }).join('')
+
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
+</body>
+</html>
