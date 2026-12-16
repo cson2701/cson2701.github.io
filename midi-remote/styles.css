@@ -852,6 +852,12 @@ body {
   border: 1px solid rgba(173, 112, 250, 0.32);
 }
 
+.tag-green {
+  color: var(--led-green);
+  background: rgba(51, 214, 122, 0.13);
+  border: 1px solid rgba(51, 214, 122, 0.3);
+}
+
 .tag-neutral {
   color: var(--text-secondary);
   background: rgba(255, 255, 255, 0.05);
@@ -1284,5 +1290,119 @@ body {
 
   .section {
     padding: 3.5rem 0;
+  }
+}
+
+/* Privacy Policy Page */
+.privacy-container {
+  max-width: 780px;
+}
+
+.privacy-hero {
+  padding: 4rem 0 2.5rem;
+}
+
+.privacy-hero h1 {
+  margin: 0 0 0.65rem;
+  font-size: clamp(2.1rem, 4.2vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+.privacy-meta {
+  margin: 0 0 2rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.privacy-summary-card {
+  background: var(--well);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.5rem;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+
+.privacy-body {
+  padding: 0 0 5rem;
+}
+
+.privacy-section {
+  background: var(--panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.65rem 1.8rem;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 1px 0 var(--top-highlight) inset;
+}
+
+.privacy-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.18rem;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.privacy-section p {
+  margin: 0 0 0.85rem;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.privacy-section p:last-child {
+  margin-bottom: 0;
+}
+
+.privacy-section strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.privacy-section ul {
+  margin: 0 0 0.85rem;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+}
+
+.privacy-section ul:last-child {
+  margin-bottom: 0;
+}
+
+.privacy-section code {
+  font-family: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  font-size: 0.84em;
+  color: var(--text-primary);
+  background: var(--well);
+  border: 1px solid var(--border-subtle);
+  padding: 0.1rem 0.38rem;
+  border-radius: 5px;
+}
+
+.privacy-link {
+  color: var(--accent-soft);
+  text-decoration: none;
+  font-weight: 500;
+  border-bottom: 1px solid rgba(255, 92, 97, 0.35);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.privacy-link:hover {
+  color: #fff;
+  border-bottom-color: var(--accent-soft);
+}
+
+@media (max-width: 680px) {
+  .privacy-hero {
+    padding: 3rem 0 2rem;
+  }
+
+  .privacy-section {
+    padding: 1.35rem 1.25rem;
   }
 }

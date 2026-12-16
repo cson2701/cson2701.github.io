@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — MIDI Remote</title>
+  <meta
+    name="description"
+    content="Privacy Policy for MIDI Remote for iPhone and iPad. No accounts, no ads, no analytics, and no third-party tracking."
+  />
+  <meta name="theme-color" content="#0B0C0F" />
+  <link rel="icon" type="image/jpeg" href="assets/app-icon.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="MIDI Remote home">
+        <img src="assets/app-icon.jpg" alt="MIDI Remote app icon" class="brand-icon" width="34" height="34" />
+        <span class="brand-name">MIDI Remote</span>
+        <span class="badge-ios">iPhone &amp; iPad</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#fantom">FANTOM-0</a>
+        <a href="index.html#keyboards">Keyboards</a>
+        <a href="index.html#connection">Setup</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-secondary" href="index.html">Back to Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="privacy-hero">
+      <div class="container privacy-container">
+        <div class="eyebrow">
+          <span class="led led-green" aria-hidden="true"></span>
+          <span>Private by Design</span>
+        </div>
+        <h1>Privacy Policy</h1>
+        <p class="privacy-meta mono">Last updated: December 17, 2026 · MIDI Remote (iPhone &amp; iPad)</p>
+
+        <div class="privacy-summary-card">
+          <div class="spec-card-header">
+            <span class="mono">AT A GLANCE</span>
+            <span class="engine-tag tag-green">ZERO TRACKING</span>
+          </div>
+          <div class="spec-rows">
+            <div class="spec-row">
+              <span>Personal data collected</span>
+              <span class="text-green">None</span>
+            </div>
+            <div class="spec-row">
+              <span>Third-party analytics or ads</span>
+              <span class="text-green">None</span>
+            </div>
+            <div class="spec-row">
+              <span>Account required</span>
+              <span class="text-green">No</span>
+            </div>
+            <div class="spec-row">
+              <span>Where your data lives</span>
+              <span>On your device &amp; your private iCloud</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="privacy-body">
+      <div class="container privacy-container">
+        <article class="privacy-section">
+          <h2>1. Overview</h2>
+          <p>
+            <strong>MIDI Remote</strong> is built to control hardware MIDI keyboards directly from
+            your iPhone or iPad. We respect your privacy: the app does not collect, sell, rent, or
+            share personal information, and it includes no third-party analytics, crash-reporting
+            SDKs, or advertising trackers.
+          </p>
+        </article>
+
+        <article class="privacy-section">
+          <h2>2. Data Stored on Your Device</h2>
+          <p>
+            To function properly, MIDI Remote stores your app settings and performance library
+            locally on your device using standard iOS storage (including <code>UserDefaults</code>
+            and local app files):
+          </p>
+          <ul>
+            <li>Keyboard profiles, custom action banks, and tone/scene preferences.</li>
+            <li>App preferences such as connection mode and Keep Screen Awake.</li>
+            <li>Cryptographic pairing identities for Macs you have explicitly paired with via <strong>MIDI Remote Host</strong>.</li>
+          </ul>
+          <p>
+            This data remains on your device and is never transmitted to the developer.
+          </p>
+        </article>
+
+        <article class="privacy-section">
+          <h2>3. iCloud Sync</h2>
+          <p>
+            If you are signed in to iCloud on your device, MIDI Remote uses Apple's
+            <strong>CloudKit</strong> framework to sync your keyboard profiles and action banks
+            across your own Apple devices using your private iCloud database.
+          </p>
+          <p>
+            Your synced library is stored under your Apple Account and governed by Apple's iCloud
+            terms and privacy policy. The developer cannot view, access, or recover data in your
+            private iCloud container.
+          </p>
+        </article>
+
+        <article class="privacy-section">
+          <h2>4. USB MIDI &amp; Local Network Access</h2>
+          <p>
+            MIDI Remote connects to your hardware keyboards in two ways:
+          </p>
+          <ul>
+            <li>
+              <strong>Direct USB MIDI (default):</strong> Communicates directly with connected
+              MIDI hardware over USB using Apple's CoreMIDI framework. No network access is used.
+            </li>
+            <li>
+              <strong>Mac Companion over Local Network (optional):</strong> Uses Apple's Local
+              Network and Bonjour discovery (<code>_midiremote._tcp</code>) solely to discover
+              <strong>MIDI Remote Host</strong> on your local Wi-Fi network and exchange MIDI
+              messages. First-time connections require mutual 4-digit pairing confirmation on both
+              devices. Traffic stays on your local network and is never routed through external
+              servers.
+            </li>
+          </ul>
+        </article>
+
+        <article class="privacy-section">
+          <h2>5. Library Backups</h2>
+          <p>
+            You can export and import library backup files (<code>.midiremote</code>) using the
+            standard iOS Files app and share sheet. Where you save or share those files is entirely
+            under your control.
+          </p>
+        </article>
+
+        <article class="privacy-section">
+          <h2>6. Diagnostic Logs</h2>
+          <p>
+            MIDI Remote writes standard diagnostic events to Apple's on-device system log
+            (<code>os.Logger</code>) to help troubleshoot MIDI or connection issues. These logs
+            stay on your device and are never uploaded automatically.
+          </p>
+        </article>
+
+        <article class="privacy-section">
+          <h2>7. Children's Privacy</h2>
+          <p>
+            Because MIDI Remote does not collect personal information from any users, it does not
+            knowingly collect personal information from children under 13 (or the applicable age of
+            digital consent in your region).
+          </p>
+        </article>
+
+        <article class="privacy-section">
+          <h2>8. Changes to This Policy</h2>
+          <p>
+            If we update this Privacy Policy in a future release, we will post the updated version
+            on this page and revise the "Last updated" date above.
+          </p>
+        </article>
+
+        <article class="privacy-section">
+          <h2>9. Contact &amp; Support</h2>
+          <p>
+            If you have any questions about this Privacy Policy or MIDI Remote, please reach out
+            via our GitHub support page:
+          </p>
+          <p>
+            <a
+              class="privacy-link"
+              href="https://github.com/cson2701/MIDI-Remote-Host/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              github.com/cson2701/MIDI-Remote-Host/issues
+            </a>
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/app-icon.jpg" alt="" class="footer-icon" width="24" height="24" />
+        <span>MIDI Remote</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="https://github.com/cson2701/MIDI-Remote-Host" target="_blank" rel="noopener noreferrer">Support</a>
+        <a href="privacy.html" aria-current="page">Privacy Policy</a>
+      </div>
+      <p class="footer-note">
+        Roland, FANTOM, Yamaha, MONTAGE, MODX, and Korg are trademarks of their respective owners.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
