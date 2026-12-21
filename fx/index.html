@@ -88,14 +88,14 @@
     <!-- Compact 3-Row Converter Stack -->
     <section aria-label="Tri-currency inputs" class="shrink-0 flex flex-col gap-1.5">
       <!-- KRW Row -->
-      <div id="card-KRW" data-currency="KRW" class="currency-card bg-white rounded-xl border border-slate-200 px-3 py-2">
+      <div id="card-KRW" data-currency="KRW" class="currency-card active-card bg-white rounded-xl border border-slate-200 px-3 py-2">
         <div class="flex items-center gap-2.5">
           <div class="flex items-center gap-2 w-24 shrink-0">
             <span class="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-sm shrink-0" aria-hidden="true">🇰🇷</span>
             <div class="leading-tight min-w-0">
               <div class="flex items-center gap-1">
                 <span class="text-xs font-bold text-slate-900">KRW</span>
-                <span id="badge-KRW" class="hidden w-1.5 h-1.5 rounded-full bg-indigo-600" title="Source currency"></span>
+                <span id="badge-KRW" class="w-1.5 h-1.5 rounded-full bg-indigo-600" title="Source currency"></span>
               </div>
               <div id="rate-KRW" class="text-[10px] text-slate-400 tabular-nums truncate"><span></span></div>
             </div>
@@ -125,14 +125,14 @@
       </div>
 
       <!-- AUD Row -->
-      <div id="card-AUD" data-currency="AUD" class="currency-card active-card bg-white rounded-xl border border-slate-200 px-3 py-2">
+      <div id="card-AUD" data-currency="AUD" class="currency-card bg-white rounded-xl border border-slate-200 px-3 py-2">
         <div class="flex items-center gap-2.5">
           <div class="flex items-center gap-2 w-24 shrink-0">
             <span class="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-sm shrink-0" aria-hidden="true">🇦🇺</span>
             <div class="leading-tight min-w-0">
               <div class="flex items-center gap-1">
                 <span class="text-xs font-bold text-slate-900">AUD</span>
-                <span id="badge-AUD" class="w-1.5 h-1.5 rounded-full bg-indigo-600" title="Source currency"></span>
+                <span id="badge-AUD" class="hidden w-1.5 h-1.5 rounded-full bg-indigo-600" title="Source currency"></span>
               </div>
               <div id="rate-AUD" class="text-[10px] text-slate-400 tabular-nums truncate"><span></span></div>
             </div>
@@ -249,8 +249,8 @@
         <!-- Country selector + Status Badge -->
         <div class="shrink-0 flex items-center justify-between gap-1.5 flex-wrap">
           <div class="inline-flex rounded-lg bg-slate-100 p-0.5 gap-0.5" role="group" aria-label="Tax refund country">
-            <button data-tax-country="KRW" type="button" class="tax-country-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">🇰🇷 韩国</button>
-            <button data-tax-country="AUD" type="button" class="tax-country-btn px-2 py-0.5 text-[11px] font-semibold rounded-md bg-white text-indigo-700 shadow-sm transition cursor-pointer">🇦🇺 澳洲</button>
+            <button data-tax-country="KRW" type="button" class="tax-country-btn px-2 py-0.5 text-[11px] font-semibold rounded-md bg-white text-indigo-700 shadow-sm transition cursor-pointer">🇰🇷 韩国</button>
+            <button data-tax-country="AUD" type="button" class="tax-country-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">🇦🇺 澳洲</button>
             <button data-tax-country="CNY" type="button" class="tax-country-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">🇨🇳 中国</button>
           </div>
           <span id="taxStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
@@ -461,12 +461,12 @@
         rates: { ...BASELINE_RATES },
         rateSource: 'baseline',
         rateTimestamp: 'Dec 21',
-        activeCurrency: 'AUD',
-        rawInput: '300',
-        baseAUD: 300,
+        activeCurrency: 'KRW',
+        rawInput: '100,000',
+        baseAUD: 100000 / BASELINE_RATES.KRW,
         feePct: 0,
         activeView: 'tax',
-        taxCountry: 'AUD',
+        taxCountry: 'KRW',
         taxCountryManual: false,
         chinaVatRate: 13, // 13% -> 9% net, 9% -> 6% net
         chartPair: 'AUD_KRW',
@@ -1319,12 +1319,17 @@
         showToast('Reset to Dec 21 market rates');
       });
 
-      // Wire live rate refresh
-      document.getElementById('refreshRatesBtn').addEventListener('click', async () => {
+      // Live rate fetcher (runs automatically on load and on manual Live button click)
+      async function fetchLiveRates(isAuto = false) {
         const btn = document.getElementById('refreshRatesBtn');
         const icon = document.getElementById('refreshIcon');
+        const badge = document.getElementById('rateSourceBadge');
         btn.disabled = true;
         icon.classList.add('animate-spin');
+        if (isAuto) {
+          badge.className = 'shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse"></span>Syncing…';
+        }
         try {
           const res = await fetch('https://open.er-api.com/v6/latest/AUD');
           if (!res.ok) throw new Error('Network response not ok');
@@ -1333,19 +1338,35 @@
             state.rates.AUD = 1;
             state.rates.KRW = Number(data.rates.KRW);
             state.rates.CNY = Number(data.rates.CNY);
+            // Keep the active currency input value fixed when rates refresh
+            const currentAmount = safeEvaluateExpression(state.rawInput);
+            if (currentAmount !== null) {
+              state.baseAUD = currentAmount / state.rates[state.activeCurrency];
+            }
             state.rateSource = 'live';
             state.rateTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             renderConverter(false);
-            showToast('Updated to latest live FX rates', 'success');
+            if (!isAuto) {
+              showToast('Updated to latest live FX rates', 'success');
+            }
           } else {
             throw new Error('Missing currency pairs');
           }
         } catch (err) {
-          showToast('Live feed unavailable — keeping Dec 21 rates', 'error');
+          state.rateSource = 'baseline';
+          state.rateTimestamp = 'Dec 21 · Offline';
+          updateBadge();
+          if (!isAuto) {
+            showToast('Live feed unavailable — keeping Dec 21 rates', 'error');
+          }
         } finally {
           btn.disabled = false;
           icon.classList.remove('animate-spin');
         }
+      }
+
+      document.getElementById('refreshRatesBtn').addEventListener('click', () => {
+        fetchLiveRates(false);
       });
 
       // Wire chart pair tabs
@@ -1356,12 +1377,13 @@
         });
       });
 
-      // Initial render
+      // Initial render & automatic live rate fetch
       loadSaved();
       syncFeeUI();
       renderConverter(false);
       renderSaved();
       switchView('tax');
+      fetchLiveRates(true);
     })();
   </script>
 </body>
