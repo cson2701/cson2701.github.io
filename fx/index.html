@@ -50,6 +50,17 @@
     .toast-enter {
       animation: toastSlide 0.2s ease-out forwards;
     }
+    @media (min-width: 640px) {
+      .view-pane {
+        display: flex !important;
+      }
+      .desktop-panel-card {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+      }
+    }
     @keyframes toastSlide {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -57,7 +68,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900 flex justify-center">
-  <div class="app-shell w-full max-w-lg bg-slate-50 sm:bg-white sm:my-0 sm:shadow-sm sm:border-x sm:border-slate-200 flex flex-col px-3 py-2.5 pb-4 gap-2">
+  <div class="app-shell w-full max-w-lg sm:max-w-6xl bg-slate-50 flex flex-col px-2.5 sm:px-3 lg:px-6 py-2.5 lg:py-5 pb-4 lg:pb-6 gap-2 lg:gap-4">
 
     <!-- Compact Header -->
     <header class="shrink-0 flex items-center justify-between gap-2">
@@ -85,19 +96,22 @@
       </div>
     </header>
 
-    <!-- Compact 3-Row Converter Stack -->
+    <!-- Responsive Main Layout: 1 column on mobile, 2 columns on desktop (>=1024px) -->
+    <main class="flex-1 flex flex-col sm:grid sm:grid-cols-12 sm:gap-3 lg:gap-4 sm:items-start gap-2">
+      <!-- Left Column: Converter + Presets/Fee -->
+      <div class="sm:col-span-5 flex flex-col gap-2 sm:sticky sm:top-2.5 lg:top-5">
+        <!-- Compact 3-Row Converter Stack -->
     <section aria-label="Tri-currency inputs" class="shrink-0 flex flex-col gap-1.5">
       <!-- KRW Row -->
       <div id="card-KRW" data-currency="KRW" class="currency-card active-card bg-white rounded-xl border border-slate-200 px-3 py-2">
         <div class="flex items-center gap-2.5">
-          <div class="flex items-center gap-2 w-24 shrink-0">
+          <div class="flex items-center gap-1.5 sm:gap-1.5 lg:gap-2 w-[5.25rem] sm:w-[4.75rem] lg:w-24 shrink-0">
             <span class="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-sm shrink-0" aria-hidden="true">🇰🇷</span>
             <div class="leading-tight min-w-0">
               <div class="flex items-center gap-1">
                 <span class="text-xs font-bold text-slate-900">KRW</span>
                 <span id="badge-KRW" class="w-1.5 h-1.5 rounded-full bg-indigo-600" title="Source currency"></span>
               </div>
-              <div id="rate-KRW" class="text-[10px] text-slate-400 tabular-nums truncate"><span></span></div>
             </div>
           </div>
 
@@ -111,7 +125,7 @@
               autocomplete="off"
               aria-label="South Korean Won amount"
               placeholder="0"
-              class="currency-input w-full pl-7 pr-2 py-1.5 text-lg font-bold tabular-nums text-right text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-indigo-500 transition"
+              class="currency-input w-full pl-7 pr-2 py-1.5 text-base lg:text-lg font-bold tabular-nums text-right text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-indigo-500 transition"
             />
           </div>
 
@@ -127,14 +141,13 @@
       <!-- AUD Row -->
       <div id="card-AUD" data-currency="AUD" class="currency-card bg-white rounded-xl border border-slate-200 px-3 py-2">
         <div class="flex items-center gap-2.5">
-          <div class="flex items-center gap-2 w-24 shrink-0">
+          <div class="flex items-center gap-1.5 sm:gap-1.5 lg:gap-2 w-[5.25rem] sm:w-[4.75rem] lg:w-24 shrink-0">
             <span class="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-sm shrink-0" aria-hidden="true">🇦🇺</span>
             <div class="leading-tight min-w-0">
               <div class="flex items-center gap-1">
                 <span class="text-xs font-bold text-slate-900">AUD</span>
                 <span id="badge-AUD" class="hidden w-1.5 h-1.5 rounded-full bg-indigo-600" title="Source currency"></span>
               </div>
-              <div id="rate-AUD" class="text-[10px] text-slate-400 tabular-nums truncate"><span></span></div>
             </div>
           </div>
 
@@ -148,7 +161,7 @@
               autocomplete="off"
               aria-label="Australian Dollar amount"
               placeholder="0"
-              class="currency-input w-full pl-8 pr-2 py-1.5 text-lg font-bold tabular-nums text-right text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-indigo-500 transition"
+              class="currency-input w-full pl-8 pr-2 py-1.5 text-base lg:text-lg font-bold tabular-nums text-right text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-indigo-500 transition"
             />
           </div>
 
@@ -164,14 +177,13 @@
       <!-- CNY Row -->
       <div id="card-CNY" data-currency="CNY" class="currency-card bg-white rounded-xl border border-slate-200 px-3 py-2">
         <div class="flex items-center gap-2.5">
-          <div class="flex items-center gap-2 w-24 shrink-0">
+          <div class="flex items-center gap-1.5 sm:gap-1.5 lg:gap-2 w-[5.25rem] sm:w-[4.75rem] lg:w-24 shrink-0">
             <span class="w-7 h-7 rounded-lg bg-rose-50 border border-rose-100 flex items-center justify-center text-sm shrink-0" aria-hidden="true">🇨🇳</span>
             <div class="leading-tight min-w-0">
               <div class="flex items-center gap-1">
                 <span class="text-xs font-bold text-slate-900">CNY</span>
                 <span id="badge-CNY" class="hidden w-1.5 h-1.5 rounded-full bg-indigo-600" title="Source currency"></span>
               </div>
-              <div id="rate-CNY" class="text-[10px] text-slate-400 tabular-nums truncate"><span></span></div>
             </div>
           </div>
 
@@ -185,7 +197,7 @@
               autocomplete="off"
               aria-label="Chinese Yuan amount"
               placeholder="0"
-              class="currency-input w-full pl-7 pr-2 py-1.5 text-lg font-bold tabular-nums text-right text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-indigo-500 transition"
+              class="currency-input w-full pl-7 pr-2 py-1.5 text-base lg:text-lg font-bold tabular-nums text-right text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-indigo-500 transition"
             />
           </div>
 
@@ -233,10 +245,12 @@
       </div>
     </section>
 
-    <!-- Bottom Tabbed Panel (Fills remaining screen height cleanly, no page scroll) -->
-    <section class="flex-1 min-h-[260px] bg-white rounded-xl border border-slate-200 flex flex-col">
-      <!-- Panel Tabs -->
-      <div class="shrink-0 grid grid-cols-5 border-b border-slate-100 bg-slate-50/70 p-1 gap-0.5" role="tablist" aria-label="Converter views">
+      </div>
+
+      <!-- Right Column: Tabbed Panel on mobile, Multi-Card Dashboard on desktop -->
+      <section class="sm:col-span-7 flex-1 min-h-[260px] sm:min-h-0 bg-white sm:bg-transparent rounded-xl sm:rounded-none border border-slate-200 sm:border-0 flex flex-col sm:gap-2.5 lg:grid lg:grid-cols-2 lg:gap-3">
+        <!-- Panel Tabs (portrait phone only) -->
+        <div class="sm:hidden shrink-0 grid grid-cols-5 border-b border-slate-100 bg-slate-50/70 p-1 gap-0.5" role="tablist" aria-label="Converter views">
         <button data-view="tax" type="button" class="view-tab py-1 text-[11px] font-semibold rounded-lg bg-white text-indigo-700 shadow-sm transition cursor-pointer">退税 Tax</button>
         <button data-view="ref" type="button" class="view-tab py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Quick Ref</button>
         <button data-view="chart" type="button" class="view-tab py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Chart</button>
@@ -245,7 +259,7 @@
       </div>
 
       <!-- View 0: Tourist Tax Refund Calculator (游客退税) -->
-      <div id="view-tax" class="view-pane flex-1 flex flex-col justify-between p-2.5 gap-2">
+      <div id="view-tax" class="view-pane desktop-panel-card lg:col-span-2 flex-1 flex flex-col justify-between p-2.5 lg:p-3.5 gap-2">
         <!-- Country selector + Status Badge -->
         <div class="shrink-0 flex items-center justify-between gap-1.5 flex-wrap">
           <div class="inline-flex rounded-lg bg-slate-100 p-0.5 gap-0.5" role="group" aria-label="Tax refund country">
@@ -300,7 +314,7 @@
       </div>
 
       <!-- View 1: Quick Reference + Cross Rates -->
-      <div id="view-ref" class="view-pane hidden flex-1 flex flex-col justify-between p-2.5">
+      <div id="view-ref" class="view-pane desktop-panel-card hidden flex-1 flex flex-col justify-between p-2.5 lg:p-3">
         <div>
           <div class="flex items-center justify-between mb-1">
             <h2 id="refTableTitle" class="text-[11px] font-semibold text-slate-700">Quick Reference (AUD)</h2>
@@ -322,28 +336,28 @@
 
       <!-- View 2: Intraday Chart -->
       <div id="view-chart" class="view-pane hidden flex-1 min-h-0 flex flex-col p-2.5 gap-2">
-        <div class="shrink-0 flex items-center justify-between gap-2">
+        <div class="shrink-0 flex items-center justify-between gap-2 flex-wrap">
           <div class="inline-flex rounded-lg bg-slate-100 p-0.5 gap-0.5" role="tablist" aria-label="Currency pair chart selector">
             <button data-pair="AUD_KRW" type="button" class="pair-tab px-2 py-0.5 text-[11px] font-semibold rounded-md bg-white text-indigo-700 shadow-sm transition cursor-pointer">AUD→KRW</button>
             <button data-pair="AUD_CNY" type="button" class="pair-tab px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">AUD→CNY</button>
             <button data-pair="CNY_KRW" type="button" class="pair-tab px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">CNY→KRW</button>
           </div>
-          <div class="flex items-center gap-2 text-[11px] tabular-nums">
+          <div class="flex items-center gap-2 text-[11px] tabular-nums whitespace-nowrap">
             <span id="statLatest" class="font-bold text-slate-900">864.00</span>
             <span id="statChange" class="font-semibold text-rose-600">-0.61%</span>
           </div>
         </div>
-        <div class="relative flex-1 min-h-[190px] w-full">
+        <div class="relative flex-1 min-h-[190px] lg:min-h-[165px] w-full">
           <canvas id="rateChart"></canvas>
         </div>
-        <div class="shrink-0 flex items-center justify-between text-[10px] text-slate-400 tabular-nums">
+        <div class="shrink-0 flex items-center justify-between gap-x-2 gap-y-0.5 flex-wrap text-[10px] text-slate-400 tabular-nums">
           <span>Dec 21, 2026 (00:00–09:27 UTC)</span>
           <span>Range: <strong id="statRange" class="text-slate-600 font-medium">862.25 – 869.34</strong></span>
         </div>
       </div>
 
       <!-- View 3: Saved Conversions -->
-      <div id="view-saved" class="view-pane hidden flex-1 flex flex-col p-2.5">
+      <div id="view-saved" class="view-pane desktop-panel-card hidden flex-1 flex flex-col p-2.5 lg:p-3">
         <div class="shrink-0 flex items-center justify-between mb-1.5">
           <span class="text-[11px] font-semibold text-slate-700">Saved Snapshots</span>
           <button id="clearSavedBtn" type="button" class="hidden text-[11px] font-medium text-rose-600 hover:text-rose-700 cursor-pointer">
@@ -356,7 +370,7 @@
       </div>
 
       <!-- View 4: Custom Rates Panel -->
-      <div id="view-rates" class="view-pane hidden flex-1 flex flex-col justify-between p-3">
+      <div id="view-rates" class="view-pane desktop-panel-card hidden flex-1 flex flex-col justify-between p-3">
         <div id="customRatesPanel" class="space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-slate-800">Custom Rates (per 1 AUD)</span>
@@ -381,7 +395,8 @@
         </div>
         <p class="text-[10px] text-slate-400 mt-2">Tip: Type simple math like <span class="font-mono text-slate-600">15000+8000</span> or <span class="font-mono text-slate-600">45*3</span> in any currency input.</p>
       </div>
-    </section>
+      </section>
+    </main>
 
   </div>
 
@@ -905,12 +920,7 @@
           }
         });
 
-        // Compact unit rates inside each row
-        const krwToAud = 1000 / state.rates.KRW;
         const cnyToKrw = state.rates.KRW / state.rates.CNY;
-        document.querySelector('#rate-KRW span').textContent = `1k=A$${krwToAud.toFixed(2)}`;
-        document.querySelector('#rate-AUD span').textContent = `₩${state.rates.KRW.toFixed(0)}`;
-        document.querySelector('#rate-CNY span').textContent = `₩${cnyToKrw.toFixed(1)}`;
 
         // Custom rate inputs
         const audKrwEl = document.getElementById('customAudKrw');
@@ -1002,8 +1012,9 @@
         const krw1kCny = (1000 / audKrw) * audCny;
 
         grid.innerHTML = `
-          <div class="flex justify-between"><span><strong class="text-slate-700">1 AUD</strong> = ₩${audKrw.toFixed(2)} · ¥${audCny.toFixed(4)}</span><span><strong class="text-slate-700">1 CNY</strong> = ₩${cnyKrw.toFixed(2)} · A$${cnyAud.toFixed(4)}</span></div>
-          <div><strong class="text-slate-700">1,000 KRW</strong> = A$${krw1kAud.toFixed(4)} · ¥${krw1kCny.toFixed(4)}</div>
+          <div class="flex items-center justify-between gap-2"><strong class="text-slate-700">1 AUD</strong><span>₩${audKrw.toFixed(2)} · ¥${audCny.toFixed(4)}</span></div>
+          <div class="flex items-center justify-between gap-2"><strong class="text-slate-700">1 CNY</strong><span>₩${cnyKrw.toFixed(2)} · A$${cnyAud.toFixed(4)}</span></div>
+          <div class="flex items-center justify-between gap-2"><strong class="text-slate-700">1,000 KRW</strong><span>A$${krw1kAud.toFixed(4)} · ¥${krw1kCny.toFixed(4)}</span></div>
         `;
       }
 
@@ -1288,9 +1299,17 @@
         });
       });
 
-      // Header Rates button jumps directly to Rates tab
+      // Header Rates button jumps directly to Rates tab (or scrolls/focuses it on desktop)
       document.getElementById('toggleCustomRatesBtn').addEventListener('click', () => {
-        switchView(state.activeView === 'rates' ? 'tax' : 'rates');
+        if (window.innerWidth >= 640) {
+          const el = document.getElementById('customAudKrw');
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.focus();
+          }
+        } else {
+          switchView(state.activeView === 'rates' ? 'tax' : 'rates');
+        }
       });
 
       document.getElementById('customAudKrw').addEventListener('input', (e) => {
@@ -1383,6 +1402,17 @@
       renderConverter(false);
       renderSaved();
       switchView('tax');
+      if (window.innerWidth >= 640) {
+        renderChart();
+      }
+      let wasDesktop = window.innerWidth >= 640;
+      window.addEventListener('resize', () => {
+        const isDesktop = window.innerWidth >= 640;
+        if (isDesktop && !wasDesktop) {
+          renderChart();
+        }
+        wasDesktop = isDesktop;
+      });
       fetchLiveRates(true);
     })();
   </script>
