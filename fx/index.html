@@ -127,7 +127,7 @@
               placeholder="0"
               class="currency-input w-full pl-7 pr-2 py-1.5 text-base lg:text-lg font-bold tabular-nums text-right text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-indigo-500 transition"
             />
-            <span id="krwZeroSuffix" class="hidden absolute right-2.5 text-base lg:text-lg font-bold tabular-nums text-slate-300 pointer-events-none select-none">00</span>
+            <span id="krwZeroSuffix" class="hidden absolute right-2 text-base lg:text-lg font-bold tabular-nums text-slate-500 pointer-events-none select-none">00</span>
           </div>
 
           <button data-copy="KRW" type="button" title="Copy KRW" class="copy-btn shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
@@ -138,7 +138,7 @@
         </div>
         <div class="mt-1.5 flex items-center justify-between gap-2">
           <div class="inline-flex items-center rounded-md bg-slate-100 p-0.5 gap-0.5 shrink-0" role="group" aria-label="KRW trailing zeros mode">
-            <span class="text-[10px] text-slate-400 px-1 select-none">补零</span>
+            <span class="text-[10px] font-medium text-slate-500 px-1 select-none">补零</span>
             <button data-krw-zeros="1" type="button" class="krw-zero-btn px-1.5 py-0.5 text-[10px] font-medium rounded text-slate-600 hover:text-slate-900 transition cursor-pointer">关</button>
             <button data-krw-zeros="100" type="button" class="krw-zero-btn px-2 py-0.5 text-[10px] font-semibold rounded bg-white text-indigo-700 shadow-sm transition cursor-pointer">00</button>
             <button data-krw-zeros="1000" type="button" class="krw-zero-btn px-2 py-0.5 text-[10px] font-medium rounded text-slate-600 hover:text-slate-900 transition cursor-pointer">000</button>
@@ -487,7 +487,7 @@
         rateTimestamp: 'Dec 21',
         activeCurrency: 'KRW',
         krwZeroMultiplier: 100, // 1 | 100 ('00') | 1000 ('000')
-        rawInput: '1,000',
+        rawInput: '100,0',
         baseAUD: 100000 / BASELINE_RATES.KRW,
         feePct: 0,
         activeView: 'tax',
@@ -499,6 +499,7 @@
       };
 
       let chartInstance = null;
+      let skipNextSelect = false;
 
       function safeEvaluateExpression(str) {
         if (!str) return null;
@@ -585,11 +586,16 @@
         });
       }
 
-      function formatInputWithCommas(raw) {
+      function formatInputWithCommas(raw, trailingZeroMultiplier = 1) {
         if (!raw) return '';
-        // Strip existing commas, then add thousands commas to integer parts of every number token
-        // Works for plain numbers, decimals (preserves trailing dot/zeros), and math expressions (e.g. 15000+8000)
+        // Strip existing commas, then add thousands commas aligned to the final value
+        // For KRW 00 mode: e.g. '45' -> '4,5' (+ gray '00' = '4,500'), '1000' -> '100,0' (+ gray '00' = '100,000')
+        // For KRW 000 mode: e.g. '15' -> '15' (+ gray ',000' = '15,000'), '1000' -> '1,000' (+ gray ',000' = '1,000,000')
         return raw.replace(/,/g, '').replace(/(\d+)(?:\.(\d*))?/g, (match, intPart, decPart) => {
+          if (decPart === undefined && trailingZeroMultiplier === 100) {
+            const fullWithCommas = (intPart + '00').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            return fullWithCommas.slice(0, -2);
+          }
           const withCommas = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
           return decPart !== undefined ? `${withCommas}.${decPart}` : withCommas;
         });
@@ -636,14 +642,21 @@
         const showSuffix = isKrwActive && state.krwZeroMultiplier > 1;
 
         if (showSuffix) {
-          const zeros = state.krwZeroMultiplier === 1000 ? '000' : '00';
-          suffixEl.textContent = zeros;
+          const hasTrailingDigit = /\d\s*$/.test(state.rawInput);
+          const suffixText = state.krwZeroMultiplier === 1000
+            ? (hasTrailingDigit ? ',000' : '000')
+            : '00';
+          suffixEl.textContent = suffixText;
           suffixEl.classList.remove('hidden');
-          inputEl.classList.remove('pr-2');
-          inputEl.classList.add(state.krwZeroMultiplier === 1000 ? 'pr-11' : 'pr-8');
+          inputEl.classList.remove('pr-2', 'pr-8', 'pr-11', 'pr-12');
+          // Measure exact rendered suffix width so input digits touch the suffix with zero gap
+          const suffixWidth = suffixEl.getBoundingClientRect().width;
+          const rightOffset = 8; // matches Tailwind right-2 (0.5rem)
+          inputEl.style.paddingRight = suffixWidth > 0 ? `${rightOffset + suffixWidth - 1}px` : (state.krwZeroMultiplier === 1000 ? '42px' : '27px');
         } else {
           suffixEl.classList.add('hidden');
-          inputEl.classList.remove('pr-11', 'pr-8');
+          inputEl.style.paddingRight = '';
+          inputEl.classList.remove('pr-8', 'pr-11', 'pr-12');
           inputEl.classList.add('pr-2');
         }
 
@@ -1007,7 +1020,7 @@
           btn.addEventListener('click', () => {
             const mult = getActiveMultiplier(state.activeCurrency);
             const displayAmt = amt / mult;
-            state.rawInput = formatInputWithCommas(String(displayAmt));
+            state.rawInput = formatInputWithCommas(String(displayAmt), mult);
             state.baseAUD = amt / state.rates[state.activeCurrency];
             renderConverter(false);
           });
@@ -1041,7 +1054,7 @@
           `;
           tr.addEventListener('click', () => {
             const mult = getActiveMultiplier(src);
-            state.rawInput = formatInputWithCommas(String(amt / mult));
+            state.rawInput = formatInputWithCommas(String(amt / mult), mult);
             state.baseAUD = amt / state.rates[src];
             renderConverter(false);
           });
@@ -1185,7 +1198,7 @@
             state.feePct = item.feePct;
             const srcVal = item.baseAUD * state.rates[item.source];
             const mult = getActiveMultiplier(item.source);
-            state.rawInput = formatAmount(srcVal / mult, item.source, true);
+            state.rawInput = formatInputWithCommas(String(Number((srcVal / mult).toFixed(CURRENCY_META[item.source].decimals))), mult);
             syncFeeUI();
             renderConverter(false);
             showToast('Loaded saved conversion');
@@ -1215,17 +1228,23 @@
             const currentVal = values[code].effective;
             const mult = getActiveMultiplier(code);
             state.baseAUD = currentVal / state.rates[code];
-            state.rawInput = currentVal === 0 ? '' : formatAmount(currentVal / mult, code, true);
+            state.rawInput = currentVal === 0 ? '' : formatInputWithCommas(String(Number((currentVal / mult).toFixed(CURRENCY_META[code].decimals))), mult);
             renderConverter(false);
           }
-          input.select();
+          if (skipNextSelect) {
+            skipNextSelect = false;
+            const len = input.value.length;
+            try { input.setSelectionRange(len, len); } catch (err) {}
+          } else {
+            input.select();
+          }
         });
 
         input.addEventListener('input', (e) => {
           const code = e.target.dataset.currency;
           state.activeCurrency = code;
           state.taxCountryManual = false;
-          const formatted = formatInputWithCommas(e.target.value);
+          const formatted = formatInputWithCommas(e.target.value, getActiveMultiplier(code));
           state.rawInput = formatted;
           setFormattedInputValue(e.target, formatted);
           const evaluated = safeEvaluateExpression(state.rawInput);
@@ -1260,7 +1279,7 @@
           state.activeCurrency = state.taxCountry;
           state.taxCountryManual = false;
           const mult = getActiveMultiplier(state.taxCountry);
-          state.rawInput = formatInputWithCommas(String(minAmt / mult));
+          state.rawInput = formatInputWithCommas(String(minAmt / mult), mult);
           state.baseAUD = minAmt / state.rates[state.taxCountry];
           renderConverter(false);
         }
@@ -1289,6 +1308,7 @@
           if (state.krwZeroMultiplier === nextMult) return;
           state.krwZeroMultiplier = nextMult;
           if (state.activeCurrency === 'KRW') {
+            state.rawInput = formatInputWithCommas(state.rawInput, nextMult);
             const evaluated = safeEvaluateExpression(state.rawInput);
             if (evaluated !== null) {
               state.baseAUD = (evaluated * nextMult) / state.rates.KRW;
@@ -1298,7 +1318,11 @@
           }
           renderConverter(false);
           if (state.activeCurrency === 'KRW') {
-            document.getElementById('input-KRW').focus();
+            const krwInput = document.getElementById('input-KRW');
+            skipNextSelect = true;
+            krwInput.focus();
+            const len = krwInput.value.length;
+            try { krwInput.setSelectionRange(len, len); } catch (err) {}
           }
         });
       });
@@ -1483,8 +1507,12 @@
         if (isDesktop && !wasDesktop) {
           renderChart();
         }
+        syncKrwZeroUI();
         wasDesktop = isDesktop;
       });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => syncKrwZeroUI());
+      }
       fetchLiveRates(true);
     })();
   </script>
