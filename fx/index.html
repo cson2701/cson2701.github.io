@@ -122,6 +122,7 @@
               data-currency="KRW"
               type="text"
               inputmode="decimal"
+              enterkeyhint="done"
               autocomplete="off"
               aria-label="South Korean Won amount"
               placeholder="0"
@@ -167,6 +168,7 @@
               data-currency="AUD"
               type="text"
               inputmode="decimal"
+              enterkeyhint="done"
               autocomplete="off"
               aria-label="Australian Dollar amount"
               placeholder="0"
@@ -203,6 +205,7 @@
               data-currency="CNY"
               type="text"
               inputmode="decimal"
+              enterkeyhint="done"
               autocomplete="off"
               aria-label="Chinese Yuan amount"
               placeholder="0"
@@ -1217,6 +1220,17 @@
         });
       }
 
+      // Track whether the mobile soft keyboard was likely dismissed while input stayed focused
+      let keyboardVisible = true;
+      if (window.visualViewport) {
+        let maxViewportHeight = window.visualViewport.height;
+        window.visualViewport.addEventListener('resize', () => {
+          const h = window.visualViewport.height;
+          if (h > maxViewportHeight) maxViewportHeight = h;
+          keyboardVisible = h < maxViewportHeight - 100;
+        });
+      }
+
       // Wire currency inputs
       document.querySelectorAll('.currency-input').forEach((input) => {
         input.addEventListener('focus', () => {
@@ -1236,7 +1250,33 @@
             const len = input.value.length;
             try { input.setSelectionRange(len, len); } catch (err) {}
           } else {
-            input.select();
+            // Select all on focus; setTimeout ensures iOS/Android keep selection cleanly
+            setTimeout(() => {
+              if (document.activeElement === input) {
+                try { input.select(); } catch (err) {}
+              }
+            }, 0);
+          }
+        });
+
+        // Pressing Done/Enter closes keyboard cleanly
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            input.blur();
+          }
+        });
+
+        // Reopen soft keyboard reliably when tapping numbers after dismissing keyboard, while selecting all
+        input.addEventListener('click', () => {
+          if (document.activeElement === input && !keyboardVisible) {
+            input.blur();
+            input.focus();
+            setTimeout(() => {
+              if (document.activeElement === input) {
+                try { input.select(); } catch (err) {}
+              }
+            }, 0);
           }
         });
 
