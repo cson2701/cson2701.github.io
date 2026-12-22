@@ -127,6 +127,7 @@
               placeholder="0"
               class="currency-input w-full pl-7 pr-2 py-1.5 text-base lg:text-lg font-bold tabular-nums text-right text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-indigo-500 transition"
             />
+            <span id="krwZeroSuffix" class="hidden absolute right-2.5 text-base lg:text-lg font-bold tabular-nums text-slate-300 pointer-events-none select-none">00</span>
           </div>
 
           <button data-copy="KRW" type="button" title="Copy KRW" class="copy-btn shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
@@ -227,6 +228,17 @@
             Clear
           </button>
         </div>
+      </div>
+
+      <!-- KRW Zero Suffix Mode Row -->
+      <div id="krwZeroRow" class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">KRW 补零</span>
+        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 gap-0.5" role="group" aria-label="KRW trailing zeros mode">
+          <button data-krw-zeros="1" type="button" class="krw-zero-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">关</button>
+          <button data-krw-zeros="100" type="button" class="krw-zero-btn px-2.5 py-0.5 text-[11px] font-semibold rounded-md bg-white text-indigo-700 shadow-sm transition cursor-pointer">00</button>
+          <button data-krw-zeros="1000" type="button" class="krw-zero-btn px-2.5 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">000</button>
+        </div>
+        <span id="krwZeroHint" class="text-[10px] text-slate-400 tabular-nums truncate">输 45 = ₩4,500</span>
       </div>
 
       <!-- FX Spread Row -->
@@ -477,7 +489,8 @@
         rateSource: 'baseline',
         rateTimestamp: 'Dec 21',
         activeCurrency: 'KRW',
-        rawInput: '100,000',
+        krwZeroMultiplier: 100, // 1 | 100 ('00') | 1000 ('000')
+        rawInput: '1,000',
         baseAUD: 100000 / BASELINE_RATES.KRW,
         feePct: 0,
         activeView: 'tax',
@@ -613,6 +626,47 @@
         if (amt >= 1000000) return `${symbol}${amt / 1000000}M`;
         if (amt >= 10000) return `${symbol}${amt / 1000}k`;
         return `${symbol}${amt.toLocaleString('en-US')}`;
+      }
+
+      function getActiveMultiplier(code = state.activeCurrency) {
+        return code === 'KRW' ? state.krwZeroMultiplier : 1;
+      }
+
+      function syncKrwZeroUI() {
+        const suffixEl = document.getElementById('krwZeroSuffix');
+        const inputEl = document.getElementById('input-KRW');
+        const hintEl = document.getElementById('krwZeroHint');
+        const isKrwActive = state.activeCurrency === 'KRW';
+        const showSuffix = isKrwActive && state.krwZeroMultiplier > 1;
+
+        if (showSuffix) {
+          const zeros = state.krwZeroMultiplier === 1000 ? '000' : '00';
+          suffixEl.textContent = zeros;
+          suffixEl.classList.remove('hidden');
+          inputEl.classList.remove('pr-2');
+          inputEl.classList.add(state.krwZeroMultiplier === 1000 ? 'pr-11' : 'pr-8');
+        } else {
+          suffixEl.classList.add('hidden');
+          inputEl.classList.remove('pr-11', 'pr-8');
+          inputEl.classList.add('pr-2');
+        }
+
+        if (hintEl) {
+          if (state.krwZeroMultiplier === 1000) {
+            hintEl.textContent = '输 45 = ₩45,000';
+          } else if (state.krwZeroMultiplier === 100) {
+            hintEl.textContent = '输 45 = ₩4,500';
+          } else {
+            hintEl.textContent = '正常输入原金额';
+          }
+        }
+
+        document.querySelectorAll('.krw-zero-btn').forEach((btn) => {
+          const active = Number(btn.dataset.krwZeros) === state.krwZeroMultiplier;
+          btn.className = active
+            ? 'krw-zero-btn px-2.5 py-0.5 text-[11px] font-semibold rounded-md bg-white text-indigo-700 shadow-sm transition cursor-pointer'
+            : 'krw-zero-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        });
       }
 
       function showToast(message, tone = 'dark') {
@@ -900,6 +954,9 @@
             if (isMathExpr) {
               sub.textContent = `= ${CURRENCY_META[code].symbol}${formatAmount(values[code].midMarket, code)}`;
               sub.className = 'mt-1 text-[10px] text-right font-medium text-indigo-600 tabular-nums';
+            } else if (code === 'KRW' && state.krwZeroMultiplier > 1 && state.baseAUD > 0) {
+              sub.textContent = `实际按 ₩${formatAmount(values[code].midMarket, 'KRW')} 计算`;
+              sub.className = 'mt-1 text-[10px] text-right text-slate-400 tabular-nums';
             } else {
               sub.textContent = '';
               sub.className = 'hidden mt-1 text-[10px] text-right tabular-nums';
@@ -943,6 +1000,7 @@
           state.taxCountry = state.activeCurrency;
         }
 
+        syncKrwZeroUI();
         renderPresets();
         renderTaxRefund();
         renderRefTable();
@@ -961,7 +1019,9 @@
           btn.className = 'shrink-0 px-2 py-1 text-[11px] font-medium tabular-nums rounded-md bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition cursor-pointer';
           btn.textContent = formatCompactPreset(amt, meta.symbol);
           btn.addEventListener('click', () => {
-            state.rawInput = amt.toLocaleString('en-US');
+            const mult = getActiveMultiplier(state.activeCurrency);
+            const displayAmt = amt / mult;
+            state.rawInput = formatInputWithCommas(String(displayAmt));
             state.baseAUD = amt / state.rates[state.activeCurrency];
             renderConverter(false);
           });
@@ -994,7 +1054,8 @@
             <td class="py-1.5 text-right text-slate-700">${CURRENCY_META[others[1]].symbol}${formatAmount(v2, others[1])}</td>
           `;
           tr.addEventListener('click', () => {
-            state.rawInput = amt.toLocaleString('en-US');
+            const mult = getActiveMultiplier(src);
+            state.rawInput = formatInputWithCommas(String(amt / mult));
             state.baseAUD = amt / state.rates[src];
             renderConverter(false);
           });
@@ -1137,7 +1198,8 @@
             state.baseAUD = item.baseAUD;
             state.feePct = item.feePct;
             const srcVal = item.baseAUD * state.rates[item.source];
-            state.rawInput = formatAmount(srcVal, item.source, true);
+            const mult = getActiveMultiplier(item.source);
+            state.rawInput = formatAmount(srcVal / mult, item.source, true);
             syncFeeUI();
             renderConverter(false);
             showToast('Loaded saved conversion');
@@ -1165,8 +1227,9 @@
             state.activeCurrency = code;
             state.taxCountryManual = false;
             const currentVal = values[code].effective;
+            const mult = getActiveMultiplier(code);
             state.baseAUD = currentVal / state.rates[code];
-            state.rawInput = currentVal === 0 ? '' : formatAmount(currentVal, code, true);
+            state.rawInput = currentVal === 0 ? '' : formatAmount(currentVal / mult, code, true);
             renderConverter(false);
           }
           input.select();
@@ -1181,7 +1244,7 @@
           setFormattedInputValue(e.target, formatted);
           const evaluated = safeEvaluateExpression(state.rawInput);
           if (evaluated !== null) {
-            state.baseAUD = evaluated / state.rates[code];
+            state.baseAUD = (evaluated * getActiveMultiplier(code)) / state.rates[code];
           } else if (state.rawInput.trim() === '') {
             state.baseAUD = 0;
           }
@@ -1210,7 +1273,8 @@
         if (Number.isFinite(minAmt) && minAmt > 0) {
           state.activeCurrency = state.taxCountry;
           state.taxCountryManual = false;
-          state.rawInput = minAmt.toLocaleString('en-US');
+          const mult = getActiveMultiplier(state.taxCountry);
+          state.rawInput = formatInputWithCommas(String(minAmt / mult));
           state.baseAUD = minAmt / state.rates[state.taxCountry];
           renderConverter(false);
         }
@@ -1228,6 +1292,23 @@
           const values = getConvertedValues();
           const formatted = `${CURRENCY_META[code].symbol}${formatAmount(values[code].effective, code)}`;
           copyText(formatted, code);
+        });
+      });
+
+      // Wire KRW trailing zeros mode buttons (关 / 00 / 000)
+      document.querySelectorAll('.krw-zero-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextMult = Number(btn.dataset.krwZeros);
+          if (state.krwZeroMultiplier === nextMult) return;
+          const prevKrwVal = state.baseAUD * state.rates.KRW;
+          state.krwZeroMultiplier = nextMult;
+          if (state.activeCurrency === 'KRW') {
+            state.rawInput = prevKrwVal === 0 ? '' : formatInputWithCommas(String(Number((prevKrwVal / nextMult).toFixed(2))));
+          }
+          renderConverter(false);
+          if (state.activeCurrency === 'KRW') {
+            document.getElementById('input-KRW').focus();
+          }
         });
       });
 
@@ -1360,7 +1441,7 @@
             // Keep the active currency input value fixed when rates refresh
             const currentAmount = safeEvaluateExpression(state.rawInput);
             if (currentAmount !== null) {
-              state.baseAUD = currentAmount / state.rates[state.activeCurrency];
+              state.baseAUD = (currentAmount * getActiveMultiplier(state.activeCurrency)) / state.rates[state.activeCurrency];
             }
             state.rateSource = 'live';
             state.rateTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
