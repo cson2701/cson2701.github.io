@@ -136,7 +136,15 @@
             </svg>
           </button>
         </div>
-        <div id="sub-KRW" class="hidden mt-1 text-[10px] text-right tabular-nums"></div>
+        <div class="mt-1.5 flex items-center justify-between gap-2">
+          <div class="inline-flex items-center rounded-md bg-slate-100 p-0.5 gap-0.5 shrink-0" role="group" aria-label="KRW trailing zeros mode">
+            <span class="text-[10px] text-slate-400 px-1 select-none">补零</span>
+            <button data-krw-zeros="1" type="button" class="krw-zero-btn px-1.5 py-0.5 text-[10px] font-medium rounded text-slate-600 hover:text-slate-900 transition cursor-pointer">关</button>
+            <button data-krw-zeros="100" type="button" class="krw-zero-btn px-2 py-0.5 text-[10px] font-semibold rounded bg-white text-indigo-700 shadow-sm transition cursor-pointer">00</button>
+            <button data-krw-zeros="1000" type="button" class="krw-zero-btn px-2 py-0.5 text-[10px] font-medium rounded text-slate-600 hover:text-slate-900 transition cursor-pointer">000</button>
+          </div>
+          <div id="sub-KRW" class="hidden text-[10px] text-right tabular-nums truncate"></div>
+        </div>
       </div>
 
       <!-- AUD Row -->
@@ -228,17 +236,6 @@
             Clear
           </button>
         </div>
-      </div>
-
-      <!-- KRW Zero Suffix Mode Row -->
-      <div id="krwZeroRow" class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
-        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">KRW 补零</span>
-        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 gap-0.5" role="group" aria-label="KRW trailing zeros mode">
-          <button data-krw-zeros="1" type="button" class="krw-zero-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">关</button>
-          <button data-krw-zeros="100" type="button" class="krw-zero-btn px-2.5 py-0.5 text-[11px] font-semibold rounded-md bg-white text-indigo-700 shadow-sm transition cursor-pointer">00</button>
-          <button data-krw-zeros="1000" type="button" class="krw-zero-btn px-2.5 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">000</button>
-        </div>
-        <span id="krwZeroHint" class="text-[10px] text-slate-400 tabular-nums truncate">输 45 = ₩4,500</span>
       </div>
 
       <!-- FX Spread Row -->
@@ -635,7 +632,6 @@
       function syncKrwZeroUI() {
         const suffixEl = document.getElementById('krwZeroSuffix');
         const inputEl = document.getElementById('input-KRW');
-        const hintEl = document.getElementById('krwZeroHint');
         const isKrwActive = state.activeCurrency === 'KRW';
         const showSuffix = isKrwActive && state.krwZeroMultiplier > 1;
 
@@ -651,21 +647,11 @@
           inputEl.classList.add('pr-2');
         }
 
-        if (hintEl) {
-          if (state.krwZeroMultiplier === 1000) {
-            hintEl.textContent = '输 45 = ₩45,000';
-          } else if (state.krwZeroMultiplier === 100) {
-            hintEl.textContent = '输 45 = ₩4,500';
-          } else {
-            hintEl.textContent = '正常输入原金额';
-          }
-        }
-
         document.querySelectorAll('.krw-zero-btn').forEach((btn) => {
           const active = Number(btn.dataset.krwZeros) === state.krwZeroMultiplier;
           btn.className = active
-            ? 'krw-zero-btn px-2.5 py-0.5 text-[11px] font-semibold rounded-md bg-white text-indigo-700 shadow-sm transition cursor-pointer'
-            : 'krw-zero-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer';
+            ? 'krw-zero-btn px-2 py-0.5 text-[10px] font-semibold rounded bg-white text-indigo-700 shadow-sm transition cursor-pointer'
+            : 'krw-zero-btn px-1.5 py-0.5 text-[10px] font-medium rounded text-slate-600 hover:text-slate-900 transition cursor-pointer';
         });
       }
 
@@ -953,10 +939,10 @@
             }
             if (isMathExpr) {
               sub.textContent = `= ${CURRENCY_META[code].symbol}${formatAmount(values[code].midMarket, code)}`;
-              sub.className = 'mt-1 text-[10px] text-right font-medium text-indigo-600 tabular-nums';
+              sub.className = code === 'KRW' ? 'text-[10px] text-right font-medium text-indigo-600 tabular-nums truncate' : 'mt-1 text-[10px] text-right font-medium text-indigo-600 tabular-nums';
             } else if (code === 'KRW' && state.krwZeroMultiplier > 1 && state.baseAUD > 0) {
               sub.textContent = `实际按 ₩${formatAmount(values[code].midMarket, 'KRW')} 计算`;
-              sub.className = 'mt-1 text-[10px] text-right text-slate-400 tabular-nums';
+              sub.className = 'text-[10px] text-right text-slate-400 tabular-nums truncate';
             } else {
               sub.textContent = '';
               sub.className = 'hidden mt-1 text-[10px] text-right tabular-nums';
@@ -969,7 +955,7 @@
             if (state.feePct > 0 && state.baseAUD > 0) {
               const diff = values[code].midMarket - values[code].effective;
               sub.textContent = `Mid ${CURRENCY_META[code].symbol}${formatAmount(values[code].midMarket, code)} (−${CURRENCY_META[code].symbol}${formatAmount(diff, code)})`;
-              sub.className = 'mt-1 text-[10px] text-right text-amber-700 tabular-nums';
+              sub.className = code === 'KRW' ? 'text-[10px] text-right text-amber-700 tabular-nums truncate' : 'mt-1 text-[10px] text-right text-amber-700 tabular-nums';
             } else {
               sub.textContent = '';
               sub.className = 'hidden mt-1 text-[10px] text-right tabular-nums';
@@ -1296,14 +1282,19 @@
       });
 
       // Wire KRW trailing zeros mode buttons (关 / 00 / 000)
+      // Keep the entered digits unchanged and recalculate effective KRW using the new multiplier
       document.querySelectorAll('.krw-zero-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const nextMult = Number(btn.dataset.krwZeros);
           if (state.krwZeroMultiplier === nextMult) return;
-          const prevKrwVal = state.baseAUD * state.rates.KRW;
           state.krwZeroMultiplier = nextMult;
           if (state.activeCurrency === 'KRW') {
-            state.rawInput = prevKrwVal === 0 ? '' : formatInputWithCommas(String(Number((prevKrwVal / nextMult).toFixed(2))));
+            const evaluated = safeEvaluateExpression(state.rawInput);
+            if (evaluated !== null) {
+              state.baseAUD = (evaluated * nextMult) / state.rates.KRW;
+            } else if (state.rawInput.trim() === '') {
+              state.baseAUD = 0;
+            }
           }
           renderConverter(false);
           if (state.activeCurrency === 'KRW') {
