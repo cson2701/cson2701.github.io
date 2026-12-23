@@ -232,6 +232,9 @@
           <div id="presetChips" class="flex items-center gap-1"></div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
+          <button id="addItemBtn" type="button" title="加入清单并继续累加下一件商品" class="px-2 py-1 text-[11px] font-bold rounded-md bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer">
+            + 加
+          </button>
           <button id="saveSnapshotBtn" type="button" class="px-2 py-1 text-[11px] font-semibold rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">
             Save
           </button>
@@ -239,6 +242,15 @@
             Clear
           </button>
         </div>
+      </div>
+
+      <!-- Multi-item Shopping Basket Strip (shown when items are added) -->
+      <div id="basketStrip" class="hidden pt-1.5 border-t border-slate-100 space-y-1.5">
+        <div class="flex items-center justify-between gap-2 text-[11px]">
+          <span class="font-semibold text-emerald-700 tabular-nums" id="basketSummaryText">已加 0 件 · 合计 ₩0</span>
+          <button id="clearBasketBtn" type="button" class="text-[10px] font-medium text-slate-400 hover:text-rose-600 cursor-pointer">清空清单</button>
+        </div>
+        <div id="basketChips" class="flex items-center gap-1 flex-wrap"></div>
       </div>
 
       <!-- FX Spread Row -->
@@ -491,6 +503,8 @@
         activeCurrency: 'KRW',
         krwZeroMultiplier: 100, // 1 | 100 ('00') | 1000 ('000')
         rawInput: '100,0',
+        inputAUD: 100000 / BASELINE_RATES.KRW,
+        basket: [], // [{ id, origCurrency, origAmount }]
         baseAUD: 100000 / BASELINE_RATES.KRW,
         feePct: 0,
         activeView: 'tax',
@@ -632,6 +646,46 @@
         if (amt >= 1000000) return `${symbol}${amt / 1000000}M`;
         if (amt >= 10000) return `${symbol}${amt / 1000}k`;
         return `${symbol}${amt.toLocaleString('en-US')}`;
+      }
+
+      function getBasketAUD() {
+        return state.basket.reduce((sum, item) => sum + item.origAmount / state.rates[item.origCurrency], 0);
+      }
+
+      function syncBaseAUD() {
+        state.baseAUD = getBasketAUD() + state.inputAUD;
+      }
+
+      function renderBasket() {
+        const strip = document.getElementById('basketStrip');
+        const chips = document.getElementById('basketChips');
+        const summary = document.getElementById('basketSummaryText');
+        if (!strip || !chips || !summary) return;
+
+        if (state.basket.length === 0) {
+          strip.classList.add('hidden');
+          chips.innerHTML = '';
+          return;
+        }
+
+        strip.classList.remove('hidden');
+        const totalInActive = state.baseAUD * state.rates[state.activeCurrency];
+        const meta = CURRENCY_META[state.activeCurrency];
+        summary.textContent = `已加 ${state.basket.length} 件 · 合计 ${meta.symbol}${formatAmount(totalInActive, state.activeCurrency)}`;
+
+        chips.innerHTML = '';
+        state.basket.forEach((item) => {
+          const itemMeta = CURRENCY_META[item.origCurrency];
+          const chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-medium tabular-nums text-emerald-800';
+          chip.innerHTML = `<span>${itemMeta.symbol}${formatAmount(item.origAmount, item.origCurrency)}</span><button type="button" data-remove-basket="${item.id}" class="text-emerald-500 hover:text-rose-600 font-bold leading-none cursor-pointer" title="移除">×</button>`;
+          chip.querySelector('button').addEventListener('click', () => {
+            state.basket = state.basket.filter((x) => x.id !== item.id);
+            syncBaseAUD();
+            renderConverter(false);
+          });
+          chips.appendChild(chip);
+        });
       }
 
       function getActiveMultiplier(code = state.activeCurrency) {
@@ -953,7 +1007,10 @@
             if (!preserveActiveInput) {
               input.value = state.rawInput;
             }
-            if (isMathExpr) {
+            if (state.basket.length > 0) {
+              sub.textContent = `合计 ${CURRENCY_META[code].symbol}${formatAmount(values[code].midMarket, code)}`;
+              sub.className = code === 'KRW' ? 'text-[10px] text-right font-semibold text-emerald-700 tabular-nums truncate' : 'mt-1 text-[10px] text-right font-semibold text-emerald-700 tabular-nums';
+            } else if (isMathExpr) {
               sub.textContent = `= ${CURRENCY_META[code].symbol}${formatAmount(values[code].midMarket, code)}`;
               sub.className = code === 'KRW' ? 'text-[10px] text-right font-medium text-indigo-600 tabular-nums truncate' : 'mt-1 text-[10px] text-right font-medium text-indigo-600 tabular-nums';
             } else if (code === 'KRW' && state.krwZeroMultiplier > 1 && state.baseAUD > 0) {
@@ -1003,6 +1060,7 @@
         }
 
         syncKrwZeroUI();
+        renderBasket();
         renderPresets();
         renderTaxRefund();
         renderRefTable();
@@ -1024,7 +1082,8 @@
             const mult = getActiveMultiplier(state.activeCurrency);
             const displayAmt = amt / mult;
             state.rawInput = formatInputWithCommas(String(displayAmt), mult);
-            state.baseAUD = amt / state.rates[state.activeCurrency];
+            state.inputAUD = amt / state.rates[state.activeCurrency];
+            syncBaseAUD();
             renderConverter(false);
           });
           container.appendChild(btn);
@@ -1058,7 +1117,8 @@
           tr.addEventListener('click', () => {
             const mult = getActiveMultiplier(src);
             state.rawInput = formatInputWithCommas(String(amt / mult), mult);
-            state.baseAUD = amt / state.rates[src];
+            state.inputAUD = amt / state.rates[src];
+            syncBaseAUD();
             renderConverter(false);
           });
           tbody.appendChild(tr);
@@ -1197,6 +1257,8 @@
           });
           card.querySelector(`[data-load-id="${item.id}"]`).addEventListener('click', () => {
             state.activeCurrency = item.source;
+            state.basket = [];
+            state.inputAUD = item.baseAUD;
             state.baseAUD = item.baseAUD;
             state.feePct = item.feePct;
             const srcVal = item.baseAUD * state.rates[item.source];
@@ -1239,10 +1301,19 @@
             const values = getConvertedValues();
             state.activeCurrency = code;
             state.taxCountryManual = false;
-            const currentVal = values[code].effective;
-            const mult = getActiveMultiplier(code);
-            state.baseAUD = currentVal / state.rates[code];
-            state.rawInput = currentVal === 0 ? '' : formatInputWithCommas(String(Number((currentVal / mult).toFixed(CURRENCY_META[code].decimals))), mult);
+            if (state.basket.length > 0) {
+              // Keep basket intact and convert only the current typed item amount when switching currency
+              const currItemVal = state.inputAUD * state.rates[code];
+              const mult = getActiveMultiplier(code);
+              state.rawInput = currItemVal === 0 ? '' : formatInputWithCommas(String(Number((currItemVal / mult).toFixed(CURRENCY_META[code].decimals))), mult);
+              syncBaseAUD();
+            } else {
+              const currentVal = values[code].effective;
+              const mult = getActiveMultiplier(code);
+              state.inputAUD = currentVal / state.rates[code];
+              state.rawInput = currentVal === 0 ? '' : formatInputWithCommas(String(Number((currentVal / mult).toFixed(CURRENCY_META[code].decimals))), mult);
+              syncBaseAUD();
+            }
             renderConverter(false);
           }
           if (skipNextSelect) {
@@ -1289,9 +1360,11 @@
           setFormattedInputValue(e.target, formatted);
           const evaluated = safeEvaluateExpression(state.rawInput);
           if (evaluated !== null) {
-            state.baseAUD = (evaluated * getActiveMultiplier(code)) / state.rates[code];
+            state.inputAUD = (evaluated * getActiveMultiplier(code)) / state.rates[code];
+            syncBaseAUD();
           } else if (state.rawInput.trim() === '') {
-            state.baseAUD = 0;
+            state.inputAUD = 0;
+            syncBaseAUD();
           }
           renderConverter(true);
         });
@@ -1320,7 +1393,8 @@
           state.taxCountryManual = false;
           const mult = getActiveMultiplier(state.taxCountry);
           state.rawInput = formatInputWithCommas(String(minAmt / mult), mult);
-          state.baseAUD = minAmt / state.rates[state.taxCountry];
+          state.inputAUD = minAmt / state.rates[state.taxCountry];
+          syncBaseAUD();
           renderConverter(false);
         }
       });
@@ -1351,9 +1425,11 @@
             state.rawInput = formatInputWithCommas(state.rawInput, nextMult);
             const evaluated = safeEvaluateExpression(state.rawInput);
             if (evaluated !== null) {
-              state.baseAUD = (evaluated * nextMult) / state.rates.KRW;
+              state.inputAUD = (evaluated * nextMult) / state.rates.KRW;
+              syncBaseAUD();
             } else if (state.rawInput.trim() === '') {
-              state.baseAUD = 0;
+              state.inputAUD = 0;
+              syncBaseAUD();
             }
           }
           renderConverter(false);
@@ -1388,10 +1464,47 @@
         renderConverter(false);
       });
 
+      // Wire add-to-basket button (+ 加)
+      document.getElementById('addItemBtn').addEventListener('click', () => {
+        const evaluated = safeEvaluateExpression(state.rawInput);
+        if (evaluated === null || evaluated <= 0) {
+          showToast('请先输入当前商品金额再点 +', 'error');
+          return;
+        }
+        const origAmount = evaluated * getActiveMultiplier(state.activeCurrency);
+        state.basket.push({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          origCurrency: state.activeCurrency,
+          origAmount
+        });
+        state.rawInput = '';
+        state.inputAUD = 0;
+        syncBaseAUD();
+        renderConverter(false);
+        const activeEl = document.getElementById(`input-${state.activeCurrency}`);
+        skipNextSelect = true;
+        activeEl.focus();
+        showToast(`已加入 ${CURRENCY_META[state.activeCurrency].symbol}${formatAmount(origAmount, state.activeCurrency)}`, 'success');
+      });
+
+      document.getElementById('clearBasketBtn').addEventListener('click', () => {
+        state.basket = [];
+        syncBaseAUD();
+        renderConverter(false);
+        showToast('已清空购物清单');
+      });
+
       // Wire clear button
       document.getElementById('clearBtn').addEventListener('click', () => {
+        const hadBasket = state.basket.length > 0;
+        const inputEmpty = state.rawInput.trim() === '';
         state.rawInput = '';
-        state.baseAUD = 0;
+        state.inputAUD = 0;
+        if (hadBasket && inputEmpty) {
+          state.basket = [];
+          showToast('已清空清单与输入');
+        }
+        syncBaseAUD();
         renderConverter(false);
         document.getElementById(`input-${state.activeCurrency}`).focus();
       });
@@ -1413,7 +1526,7 @@
           krw: values.KRW.effective,
           aud: values.AUD.effective,
           cny: values.CNY.effective,
-          time: timeStr
+          time: state.basket.length > 0 ? `${timeStr} · ${state.basket.length + (state.inputAUD > 0 ? 1 : 0)}件` : timeStr
         });
         if (state.saved.length > 12) state.saved.pop();
         persistSaved();
@@ -1496,8 +1609,9 @@
             // Keep the active currency input value fixed when rates refresh
             const currentAmount = safeEvaluateExpression(state.rawInput);
             if (currentAmount !== null) {
-              state.baseAUD = (currentAmount * getActiveMultiplier(state.activeCurrency)) / state.rates[state.activeCurrency];
+              state.inputAUD = (currentAmount * getActiveMultiplier(state.activeCurrency)) / state.rates[state.activeCurrency];
             }
+            syncBaseAUD();
             state.rateSource = 'live';
             state.rateTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             renderConverter(false);
