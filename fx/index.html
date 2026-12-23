@@ -85,14 +85,31 @@
           <svg id="refreshIcon" class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
-          Live
+          <span id="refreshBtnLabel">Live</span>
         </button>
-        <button id="toggleCustomRatesBtn" type="button" title="Edit custom rates" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-          </svg>
-          Rates
-        </button>
+        <div id="langMenuWrap" class="relative">
+          <button id="langMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a15.3 15.3 0 014 9 15.3 15.3 0 01-4 9 15.3 15.3 0 01-4-9 15.3 15.3 0 014-9z" />
+            </svg>
+            <span id="langCurrentLabel">EN</span>
+            <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="langMenuPopup" role="menu" class="hidden absolute right-0 top-full mt-1.5 w-28 bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-50">
+            <button data-lang="zh" type="button" role="menuitem" class="lang-btn w-full px-3 py-1.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-between transition cursor-pointer">
+              <span>中文</span><span class="lang-check text-indigo-600 font-bold hidden">✓</span>
+            </button>
+            <button data-lang="en" type="button" role="menuitem" class="lang-btn w-full px-3 py-1.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-between transition cursor-pointer">
+              <span>English</span><span class="lang-check text-indigo-600 font-bold hidden">✓</span>
+            </button>
+            <button data-lang="ko" type="button" role="menuitem" class="lang-btn w-full px-3 py-1.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-between transition cursor-pointer">
+              <span>한국어</span><span class="lang-check text-indigo-600 font-bold hidden">✓</span>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -139,8 +156,8 @@
         </div>
         <div class="mt-1.5 flex items-center justify-between gap-2">
           <div class="inline-flex items-center rounded-md bg-slate-100 p-0.5 gap-0.5 shrink-0" role="group" aria-label="KRW trailing zeros mode">
-            <span class="text-[10px] font-medium text-slate-500 px-1 select-none">补零</span>
-            <button data-krw-zeros="1" type="button" class="krw-zero-btn px-1.5 py-0.5 text-[10px] font-medium rounded text-slate-600 hover:text-slate-900 transition cursor-pointer">关</button>
+            <span id="krwZeroLabel" class="text-[10px] font-medium text-slate-500 px-1 select-none">补零</span>
+            <button id="krwZeroOffBtn" data-krw-zeros="1" type="button" class="krw-zero-btn px-1.5 py-0.5 text-[10px] font-medium rounded text-slate-600 hover:text-slate-900 transition cursor-pointer">关</button>
             <button data-krw-zeros="100" type="button" class="krw-zero-btn px-2 py-0.5 text-[10px] font-semibold rounded bg-white text-indigo-700 shadow-sm transition cursor-pointer">00</button>
             <button data-krw-zeros="1000" type="button" class="krw-zero-btn px-2 py-0.5 text-[10px] font-medium rounded text-slate-600 hover:text-slate-900 transition cursor-pointer">000</button>
           </div>
@@ -255,7 +272,7 @@
 
       <!-- FX Spread Row -->
       <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
-        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">Fee</span>
+        <span id="feeLabel" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">Fee</span>
         <div class="inline-flex rounded-lg bg-slate-100 p-0.5 gap-0.5" role="group" aria-label="FX fee presets">
           <button data-fee="0" type="button" class="fee-pill px-2 py-0.5 text-[11px] font-medium rounded-md bg-white text-slate-900 shadow-sm transition cursor-pointer">0%</button>
           <button data-fee="1.5" type="button" class="fee-pill px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">1.5%</button>
@@ -275,11 +292,11 @@
       <section class="sm:col-span-7 flex-1 min-h-[260px] sm:min-h-0 bg-white sm:bg-transparent rounded-xl sm:rounded-none border border-slate-200 sm:border-0 flex flex-col sm:gap-2.5 lg:grid lg:grid-cols-2 lg:gap-3">
         <!-- Panel Tabs (portrait phone only) -->
         <div class="sm:hidden shrink-0 grid grid-cols-5 border-b border-slate-100 bg-slate-50/70 p-1 gap-0.5" role="tablist" aria-label="Converter views">
-        <button data-view="tax" type="button" class="view-tab py-1 text-[11px] font-semibold rounded-lg bg-white text-indigo-700 shadow-sm transition cursor-pointer">退税 Tax</button>
-        <button data-view="ref" type="button" class="view-tab py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Quick Ref</button>
-        <button data-view="chart" type="button" class="view-tab py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Chart</button>
-        <button data-view="saved" type="button" class="view-tab py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Saved <span id="savedCountBadge" class="text-[10px] text-slate-400">(0)</span></button>
-        <button data-view="rates" type="button" class="view-tab py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Rates</button>
+        <button id="tab-tax" data-view="tax" type="button" class="view-tab py-1 text-[11px] font-semibold rounded-lg bg-white text-indigo-700 shadow-sm transition cursor-pointer">退税</button>
+        <button id="tab-ref" data-view="ref" type="button" class="view-tab py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">速查</button>
+        <button id="tab-chart" data-view="chart" type="button" class="view-tab py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">走势</button>
+        <button id="tab-saved" data-view="saved" type="button" class="view-tab py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer"><span id="tabSavedLabel">收藏</span> <span id="savedCountBadge" class="text-[10px] text-slate-400">(0)</span></button>
+        <button id="tab-rates" data-view="rates" type="button" class="view-tab py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">汇率</button>
       </div>
 
       <!-- View 0: Tourist Tax Refund Calculator (游客退税) -->
@@ -287,9 +304,9 @@
         <!-- Country selector + Status Badge -->
         <div class="shrink-0 flex items-center justify-between gap-1.5 flex-wrap">
           <div class="inline-flex rounded-lg bg-slate-100 p-0.5 gap-0.5" role="group" aria-label="Tax refund country">
-            <button data-tax-country="KRW" type="button" class="tax-country-btn px-2 py-0.5 text-[11px] font-semibold rounded-md bg-white text-indigo-700 shadow-sm transition cursor-pointer">🇰🇷 韩国</button>
-            <button data-tax-country="AUD" type="button" class="tax-country-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">🇦🇺 澳洲</button>
-            <button data-tax-country="CNY" type="button" class="tax-country-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">🇨🇳 中国</button>
+            <button data-tax-country="KRW" type="button" class="tax-country-btn px-2 py-0.5 text-[11px] font-semibold rounded-md bg-white text-indigo-700 shadow-sm transition cursor-pointer" id="taxCountryBtn-KRW">🇰🇷 韩国</button>
+            <button data-tax-country="AUD" type="button" class="tax-country-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer" id="taxCountryBtn-AUD">🇦🇺 澳洲</button>
+            <button data-tax-country="CNY" type="button" class="tax-country-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer" id="taxCountryBtn-CNY">🇨🇳 中国</button>
           </div>
           <span id="taxStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
             未满起退额
@@ -298,10 +315,10 @@
 
         <!-- China VAT Tier Toggle (only visible when CNY selected) -->
         <div id="chinaVatRow" class="hidden shrink-0 flex items-center justify-between bg-slate-50 rounded-lg px-2.5 py-1 border border-slate-100">
-          <span class="text-[10px] text-slate-500">商品税率 (扣2%手续费)</span>
+          <span id="chinaVatLabel" class="text-[10px] text-slate-500">商品税率 (扣2%手续费)</span>
           <div class="inline-flex rounded-md bg-slate-200/70 p-0.5 gap-0.5">
-            <button data-cn-vat="13" type="button" class="cn-vat-btn px-2 py-0.5 text-[10px] font-semibold rounded bg-white text-indigo-700 shadow-sm cursor-pointer">13% → 实退9%</button>
-            <button data-cn-vat="9" type="button" class="cn-vat-btn px-2 py-0.5 text-[10px] font-medium rounded text-slate-600 cursor-pointer">9% → 实退6%</button>
+            <button id="cnVat13Btn" data-cn-vat="13" type="button" class="cn-vat-btn px-2 py-0.5 text-[10px] font-semibold rounded bg-white text-indigo-700 shadow-sm cursor-pointer">13% → 实退9%</button>
+            <button id="cnVat9Btn" data-cn-vat="9" type="button" class="cn-vat-btn px-2 py-0.5 text-[10px] font-medium rounded text-slate-600 cursor-pointer">9% → 实退6%</button>
           </div>
         </div>
 
@@ -310,7 +327,7 @@
           <!-- Estimated Refund Card -->
           <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-2.5 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-1">
-              <span class="text-[10px] font-semibold text-emerald-800">预计退税 Refund</span>
+              <span id="taxRefundTitle" class="text-[10px] font-semibold text-emerald-800">预计退税</span>
               <span id="taxEffectivePct" class="text-[10px] font-bold tabular-nums text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">0.0%</span>
             </div>
             <div id="taxRefundPrimary" class="text-xl font-bold tabular-nums text-emerald-900 leading-tight my-1">A$0.00</div>
@@ -320,7 +337,7 @@
           <!-- Net Cost After Refund Card -->
           <div class="bg-indigo-50/60 border border-indigo-200/80 rounded-xl p-2.5 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-1">
-              <span class="text-[10px] font-semibold text-indigo-900">退税后实付 Net</span>
+              <span id="taxNetTitle" class="text-[10px] font-semibold text-indigo-900">退税后实付</span>
               <button id="copyNetBtn" type="button" title="Copy net price" class="text-[10px] font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer">Copy</button>
             </div>
             <div id="taxNetPrimary" class="text-xl font-bold tabular-nums text-indigo-950 leading-tight my-1">A$100.00</div>
@@ -342,7 +359,7 @@
         <div>
           <div class="flex items-center justify-between mb-1">
             <h2 id="refTableTitle" class="text-[11px] font-semibold text-slate-700">Quick Reference (AUD)</h2>
-            <span class="text-[10px] text-slate-400">Tap row to load</span>
+            <span id="refTapHint" class="text-[10px] text-slate-400">点击填入</span>
           </div>
           <table class="w-full text-left border-collapse">
             <thead>
@@ -375,15 +392,15 @@
           <canvas id="rateChart"></canvas>
         </div>
         <div class="shrink-0 flex items-center justify-between gap-x-2 gap-y-0.5 flex-wrap text-[10px] text-slate-400 tabular-nums">
-          <span>Dec 21, 2026 (00:00–09:27 UTC)</span>
-          <span>Range: <strong id="statRange" class="text-slate-600 font-medium">862.25 – 869.34</strong></span>
+          <span id="chartDateLabel">2026-12-21 (00:00–09:27 UTC)</span>
+          <span><span id="chartRangeLabel">区间</span>: <strong id="statRange" class="text-slate-600 font-medium">862.25 – 869.34</strong></span>
         </div>
       </div>
 
       <!-- View 3: Saved Conversions -->
       <div id="view-saved" class="view-pane desktop-panel-card hidden flex-1 flex flex-col p-2.5 lg:p-3">
         <div class="shrink-0 flex items-center justify-between mb-1.5">
-          <span class="text-[11px] font-semibold text-slate-700">Saved Snapshots</span>
+          <span id="savedTitle" class="text-[11px] font-semibold text-slate-700">已保存记录</span>
           <button id="clearSavedBtn" type="button" class="hidden text-[11px] font-medium text-rose-600 hover:text-rose-700 cursor-pointer">
             Clear All
           </button>
@@ -397,7 +414,7 @@
       <div id="view-rates" class="view-pane desktop-panel-card hidden flex-1 flex flex-col justify-between p-3">
         <div id="customRatesPanel" class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-800">Custom Rates (per 1 AUD)</span>
+            <span id="customRatesTitle" class="text-xs font-semibold text-slate-800">自定义汇率 (每 1 AUD)</span>
             <button id="resetBaselineBtn" type="button" class="text-[11px] font-medium text-indigo-600 hover:text-indigo-800 px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 transition cursor-pointer">
               Reset Market
             </button>
@@ -413,11 +430,11 @@
             </div>
           </div>
           <div class="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2 border border-slate-200 text-xs">
-            <span class="text-slate-500">Derived 1 CNY → KRW</span>
+            <span id="derivedCnyLabel" class="text-slate-500">换算 1 CNY → KRW</span>
             <span id="derivedCnyKrw" class="font-bold tabular-nums text-slate-800">198.8234 KRW</span>
           </div>
         </div>
-        <p class="text-[10px] text-slate-400 mt-2">Tip: Type simple math like <span class="font-mono text-slate-600">15000+8000</span> or <span class="font-mono text-slate-600">45*3</span> in any currency input.</p>
+        <p id="ratesTipText" class="text-[10px] text-slate-400 mt-2"></p>
       </div>
       </section>
     </main>
@@ -494,10 +511,317 @@
         }
       };
 
+      const LANG_STORAGE_KEY = 'krw_aud_cny_lang_v1';
       const STORAGE_KEY = 'krw_aud_cny_saved_v1';
+
+      const I18N = {
+        zh: {
+          live: '实时',
+          syncing: '同步中…',
+          offline: 'Dec 21 · 离线',
+          custom: '自定义',
+          livePrefix: '实时',
+          zeros: '补零',
+          zerosOff: '关',
+          actualPrefix: '实际按',
+          actualSuffix: '计算',
+          addItem: '+ 加',
+          addItemTitle: '加入清单并继续累加下一件商品',
+          save: '保存',
+          clear: '清空',
+          fee: '手续费',
+          midMarket: '中间价',
+          spreadSuffix: '点差',
+          basketSummary: (n, total) => `已加 ${n} 件 · 合计 ${total}`,
+          clearBasket: '清空清单',
+          totalPrefix: '合计',
+          itemsSuffix: (n) => `${n}件`,
+          tabTax: '退税',
+          tabRef: '速查',
+          tabChart: '走势',
+          tabSaved: '收藏',
+          tabRates: '汇率',
+          countryKRW: '🇰🇷 韩国',
+          countryAUD: '🇦🇺 澳洲',
+          countryCNY: '🇨🇳 中国',
+          chinaVatLabel: '商品税率 (扣2%手续费)',
+          chinaVat13: '13% → 实退9%',
+          chinaVat9: '9% → 实退6%',
+          taxRefundTitle: '预计退税',
+          taxNetTitle: '退税后实付',
+          copy: '复制',
+          fillMin: '填起退额',
+          taxEnterAmount: '输入金额计算退税',
+          taxGap: (sym, gap) => `差 ${sym}${gap} 满起退额`,
+          taxKrwRuleBelow: '韩国：单笔满 ₩15,000 起退；<₩100万可店内即退，超额需机场退税',
+          taxKrwInstant: '✓ 可店内即退 (<₩100万)',
+          taxKrwAirport: '✓ 需机场/市区退税',
+          taxKrwRuleOk: '韩国：10% VAT 阶梯退税表估算 (实际约3%–7.5%，视退税机构而定)',
+          taxAudRuleBelow: '澳洲 TRS：同一 ABN 商家满 A$300 可退 1/11 GST (9.09%)，离境前60天内',
+          taxAudOk: '✓ 符合澳洲 TRS 退税',
+          taxAudRuleOk: '澳洲 TRS：精确退还 1/11 GST (约9.09%)，无代办费，需机场核验物品',
+          taxCnyRuleBelow: '中国离境退税：同店同日满 ¥200 起退 (13%税率实退9%，9%税率实退6%)',
+          taxCnyTransfer: '✓ 仅限银行卡转账 (>¥2万)',
+          taxCnyCash: '✓ 可选现金/转账/支付宝',
+          taxCnyRuleOk: '中国离境退税：已扣2%代理手续费；退税额≤¥2万可选现金，90天内离境',
+          refTitle: (c) => `常用金额速查 (${c})`,
+          refTapHint: '点击填入',
+          chartDate: '2026-12-21 (00:00–09:27 UTC)',
+          chartRange: '区间',
+          savedTitle: '已保存记录',
+          clearAll: '清空全部',
+          savedEmpty: '暂无保存记录，点击上方「<strong>保存</strong>」即可收藏当前金额。',
+          customRatesTitle: '自定义汇率 (每 1 AUD)',
+          resetMarket: '恢复市场价',
+          derivedCny: '换算 1 CNY → KRW',
+          ratesTip: '提示：任意输入框都支持简单算式，例如 <span class="font-mono text-slate-600">15000+8000</span> 或 <span class="font-mono text-slate-600">45*3</span>。',
+          toastCopied: (label, val) => `已复制 ${label}：${val}`,
+          toastCopyFail: '无法复制到剪贴板',
+          toastAddFirst: '请先输入当前商品金额再点 +',
+          toastAdded: (val) => `已加入 ${val}`,
+          toastClearedBasket: '已清空购物清单',
+          toastClearedAll: '已清空清单与输入',
+          toastSaveZero: '请输入大于 0 的金额再保存',
+          toastSaved: '已保存当前换算',
+          toastClearedSaved: '已清空保存记录',
+          toastLoaded: '已载入保存记录',
+          toastResetMarket: '已恢复 12月21日 基准汇率',
+          toastLiveOk: '已更新为最新实时汇率',
+          toastLiveFail: '实时接口暂不可用，保留基准汇率',
+          remove: '移除',
+          netCopyLabel: '退税后实付',
+          htmlLang: 'zh-CN'
+        },
+        en: {
+          live: 'Live',
+          syncing: 'Syncing…',
+          offline: 'Dec 21 · Offline',
+          custom: 'Custom',
+          livePrefix: 'Live',
+          zeros: 'Zeros',
+          zerosOff: 'Off',
+          actualPrefix: 'Counts as',
+          actualSuffix: '',
+          addItem: '+ Add',
+          addItemTitle: 'Add to list and enter next item',
+          save: 'Save',
+          clear: 'Clear',
+          fee: 'Fee',
+          midMarket: 'Mid-market',
+          spreadSuffix: 'spread',
+          basketSummary: (n, total) => `${n} item${n > 1 ? 's' : ''} · Total ${total}`,
+          clearBasket: 'Clear list',
+          totalPrefix: 'Total',
+          itemsSuffix: (n) => `${n} items`,
+          tabTax: 'Tax',
+          tabRef: 'Ref',
+          tabChart: 'Chart',
+          tabSaved: 'Saved',
+          tabRates: 'Rates',
+          countryKRW: '🇰🇷 Korea',
+          countryAUD: '🇦🇺 Australia',
+          countryCNY: '🇨🇳 China',
+          chinaVatLabel: 'VAT tier (after 2% fee)',
+          chinaVat13: '13% → 9% net',
+          chinaVat9: '9% → 6% net',
+          taxRefundTitle: 'Est. Refund',
+          taxNetTitle: 'Net After Tax',
+          copy: 'Copy',
+          fillMin: 'Use min',
+          taxEnterAmount: 'Enter amount for tax refund',
+          taxGap: (sym, gap) => `${sym}${gap} short of min`,
+          taxKrwRuleBelow: 'Korea: Min ₩15,000 per receipt; instant refund under ₩1M',
+          taxKrwInstant: '✓ Instant in-store (<₩1M)',
+          taxKrwAirport: '✓ Airport / downtown refund',
+          taxKrwRuleOk: 'Korea: Est. 10% VAT tiered table (~3%–7.5% net after operator fee)',
+          taxAudRuleBelow: 'Australia TRS: Min A$300 per ABN within 60 days (1/11 GST = 9.09%)',
+          taxAudOk: '✓ Eligible for AU TRS',
+          taxAudRuleOk: 'Australia TRS: Exact 1/11 GST (9.09%), no fee; inspect at airport',
+          taxCnyRuleBelow: 'China: Min ¥200 same store/day (13%→9% net, 9%→6% net)',
+          taxCnyTransfer: '✓ Bank transfer only (>¥20k)',
+          taxCnyCash: '✓ Cash / card / Alipay',
+          taxCnyRuleOk: 'China: Net after 2% fee; depart within 90 days (cash up to ¥20k)',
+          refTitle: (c) => `Quick Reference (${c})`,
+          refTapHint: 'Tap row to load',
+          chartDate: 'Dec 21, 2026 (00:00–09:27 UTC)',
+          chartRange: 'Range',
+          savedTitle: 'Saved Snapshots',
+          clearAll: 'Clear all',
+          savedEmpty: 'No saved conversions yet. Tap <strong>Save</strong> above to bookmark a total.',
+          customRatesTitle: 'Custom Rates (per 1 AUD)',
+          resetMarket: 'Reset market',
+          derivedCny: 'Derived 1 CNY → KRW',
+          ratesTip: 'Tip: Simple math works in any input, e.g. <span class="font-mono text-slate-600">15000+8000</span> or <span class="font-mono text-slate-600">45*3</span>.',
+          toastCopied: (label, val) => `Copied ${label}: ${val}`,
+          toastCopyFail: 'Could not copy to clipboard',
+          toastAddFirst: 'Enter an amount before tapping +',
+          toastAdded: (val) => `Added ${val}`,
+          toastClearedBasket: 'Cleared item list',
+          toastClearedAll: 'Cleared list & input',
+          toastSaveZero: 'Enter an amount > 0 to save',
+          toastSaved: 'Saved snapshot',
+          toastClearedSaved: 'Cleared saved snapshots',
+          toastLoaded: 'Loaded saved snapshot',
+          toastResetMarket: 'Reset to Dec 21 baseline rates',
+          toastLiveOk: 'Updated to latest live FX rates',
+          toastLiveFail: 'Live feed unavailable — keeping Dec 21 rates',
+          remove: 'Remove',
+          netCopyLabel: 'Net price',
+          htmlLang: 'en'
+        },
+        ko: {
+          live: '실시간',
+          syncing: '동기화 중…',
+          offline: 'Dec 21 · 오프라인',
+          custom: '사용자 지정',
+          livePrefix: '실시간',
+          zeros: '0 추가',
+          zerosOff: '끔',
+          actualPrefix: '실제',
+          actualSuffix: '계산',
+          addItem: '+ 추가',
+          addItemTitle: '목록에 추가하고 다음 상품 입력',
+          save: '저장',
+          clear: '지우기',
+          fee: '수수료',
+          midMarket: '기준환율',
+          spreadSuffix: '수수료',
+          basketSummary: (n, total) => `${n}개 추가 · 합계 ${total}`,
+          clearBasket: '목록 비우기',
+          totalPrefix: '합계',
+          itemsSuffix: (n) => `${n}개`,
+          tabTax: '택스리펀',
+          tabRef: '환산표',
+          tabChart: '차트',
+          tabSaved: '보관',
+          tabRates: '환율',
+          countryKRW: '🇰🇷 한국',
+          countryAUD: '🇦🇺 호주',
+          countryCNY: '🇨🇳 중국',
+          chinaVatLabel: '부가세율 (2% 수수료 차감)',
+          chinaVat13: '13% → 실수령 9%',
+          chinaVat9: '9% → 실수령 6%',
+          taxRefundTitle: '예상 환급액',
+          taxNetTitle: '환급 후 실결제',
+          copy: '복사',
+          fillMin: '최소금액',
+          taxEnterAmount: '금액 입력 시 환급액 계산',
+          taxGap: (sym, gap) => `최소금액까지 ${sym}${gap} 부족`,
+          taxKrwRuleBelow: '한국: 건당 ₩15,000 이상 환급 · ₩100만 미만 즉시환급',
+          taxKrwInstant: '✓ 매장 즉시환급 (<₩100만)',
+          taxKrwAirport: '✓ 공항/시내 환급 필요',
+          taxKrwRuleOk: '한국: 10% 부가세 구간별 추정 (수수료 제외 약 3%~7.5%)',
+          taxAudRuleBelow: '호주 TRS: 동일 ABN A$300 이상 · 출국 60일 내 (1/11 GST)',
+          taxAudOk: '✓ 호주 TRS 환급 가능',
+          taxAudRuleOk: '호주 TRS: 1/11 GST(약 9.09%) 전액 환급, 공항 확인 필요',
+          taxCnyRuleBelow: '중국: 동일 매장·당일 ¥200 이상 (13%→9%, 9%→6%)',
+          taxCnyTransfer: '✓ 계좌이체만 가능 (>¥2만)',
+          taxCnyCash: '✓ 현금/카드/알리페이 가능',
+          taxCnyRuleOk: '중국: 2% 수수료 차감 후, 90일 이내 출국 시 환급',
+          refTitle: (c) => `빠른 환산표 (${c})`,
+          refTapHint: '탭하여 입력',
+          chartDate: '2026-12-21 (00:00–09:27 UTC)',
+          chartRange: '범위',
+          savedTitle: '저장된 내역',
+          clearAll: '전체 삭제',
+          savedEmpty: '저장된 내역이 없습니다. 위 <strong>저장</strong> 버튼을 눌러 보관하세요.',
+          customRatesTitle: '사용자 환율 (1 AUD 기준)',
+          resetMarket: '기준환율 복원',
+          derivedCny: '계산 1 CNY → KRW',
+          ratesTip: '팁: 입력창에서 <span class="font-mono text-slate-600">15000+8000</span>, <span class="font-mono text-slate-600">45*3</span> 같은 수식도 바로 계산됩니다.',
+          toastCopied: (label, val) => `${label} 복사됨: ${val}`,
+          toastCopyFail: '복사에 실패했습니다',
+          toastAddFirst: '먼저 금액을 입력한 후 + 를 눌러주세요',
+          toastAdded: (val) => `${val} 추가됨`,
+          toastClearedBasket: '목록을 비웠습니다',
+          toastClearedAll: '목록과 입력값을 비웠습니다',
+          toastSaveZero: '0보다 큰 금액을 입력하세요',
+          toastSaved: '현재 환산을 저장했습니다',
+          toastClearedSaved: '저장된 내역을 삭제했습니다',
+          toastLoaded: '저장된 내역을 불러왔습니다',
+          toastResetMarket: '12월 21일 기준환율로 복원됨',
+          toastLiveOk: '최신 실시간 환율로 업데이트됨',
+          toastLiveFail: '실시간 환율 조회 실패 — 기준환율 유지',
+          remove: '삭제',
+          netCopyLabel: '환급 후 실결제',
+          htmlLang: 'ko'
+        }
+      };
+
+      function detectInitialLang() {
+        try {
+          const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+          if (savedLang && I18N[savedLang]) return savedLang;
+        } catch (err) {}
+        const navLang = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
+        if (navLang.startsWith('ko')) return 'ko';
+        if (navLang.startsWith('zh')) return 'zh';
+        return 'en';
+      }
+
+      function t() {
+        return I18N[state.lang] || I18N.en;
+      }
+
+      function applyLanguage() {
+        const d = t();
+        document.documentElement.lang = d.htmlLang;
+
+        const LANG_LABELS = { zh: '中文', en: 'EN', ko: '한국어' };
+        const currLabel = document.getElementById('langCurrentLabel');
+        if (currLabel) currLabel.textContent = LANG_LABELS[state.lang] || 'EN';
+
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          const active = btn.dataset.lang === state.lang;
+          btn.className = active
+            ? 'lang-btn w-full px-3 py-1.5 text-left text-xs font-semibold text-indigo-700 bg-indigo-50/70 flex items-center justify-between transition cursor-pointer'
+            : 'lang-btn w-full px-3 py-1.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-between transition cursor-pointer';
+          const chk = btn.querySelector('.lang-check');
+          if (chk) chk.classList.toggle('hidden', !active);
+        });
+
+        document.getElementById('refreshBtnLabel').textContent = d.live;
+        document.getElementById('krwZeroLabel').textContent = d.zeros;
+        document.getElementById('krwZeroOffBtn').textContent = d.zerosOff;
+        const addBtn = document.getElementById('addItemBtn');
+        addBtn.textContent = d.addItem;
+        addBtn.title = d.addItemTitle;
+        document.getElementById('saveSnapshotBtn').textContent = d.save;
+        document.getElementById('clearBtn').textContent = d.clear;
+        document.getElementById('feeLabel').textContent = d.fee;
+        document.getElementById('clearBasketBtn').textContent = d.clearBasket;
+
+        document.getElementById('tab-tax').textContent = d.tabTax;
+        document.getElementById('tab-ref').textContent = d.tabRef;
+        document.getElementById('tab-chart').textContent = d.tabChart;
+        document.getElementById('tabSavedLabel').textContent = d.tabSaved;
+        document.getElementById('tab-rates').textContent = d.tabRates;
+
+        document.getElementById('taxCountryBtn-KRW').textContent = d.countryKRW;
+        document.getElementById('taxCountryBtn-AUD').textContent = d.countryAUD;
+        document.getElementById('taxCountryBtn-CNY').textContent = d.countryCNY;
+        document.getElementById('chinaVatLabel').textContent = d.chinaVatLabel;
+        document.getElementById('cnVat13Btn').textContent = d.chinaVat13;
+        document.getElementById('cnVat9Btn').textContent = d.chinaVat9;
+        document.getElementById('taxRefundTitle').textContent = d.taxRefundTitle;
+        document.getElementById('taxNetTitle').textContent = d.taxNetTitle;
+        document.getElementById('copyNetBtn').textContent = d.copy;
+        document.getElementById('taxMinQuickBtn').textContent = d.fillMin;
+
+        document.getElementById('refTapHint').textContent = d.refTapHint;
+        document.getElementById('chartDateLabel').textContent = d.chartDate;
+        document.getElementById('chartRangeLabel').textContent = d.chartRange;
+        document.getElementById('savedTitle').textContent = d.savedTitle;
+        document.getElementById('clearSavedBtn').textContent = d.clearAll;
+        document.getElementById('customRatesTitle').textContent = d.customRatesTitle;
+        document.getElementById('resetBaselineBtn').textContent = d.resetMarket;
+        document.getElementById('derivedCnyLabel').textContent = d.derivedCny;
+        document.getElementById('ratesTipText').innerHTML = d.ratesTip;
+      }
 
       const state = {
         rates: { ...BASELINE_RATES },
+        lang: 'en',
         rateSource: 'baseline',
         rateTimestamp: 'Dec 21',
         activeCurrency: 'KRW',
@@ -605,10 +929,18 @@
 
       function formatInputWithCommas(raw, trailingZeroMultiplier = 1) {
         if (!raw) return '';
-        // Strip existing commas, then add thousands commas aligned to the final value
+        // 1. Strip commas and collapse multiple decimal points inside each number token (e.g. '12.3.4' -> '12.34', '1..2' -> '1.2')
+        const sanitized = raw
+          .replace(/,/g, '')
+          .replace(/[0-9.]+/g, (token) => {
+            const firstDot = token.indexOf('.');
+            if (firstDot === -1) return token;
+            return token.slice(0, firstDot + 1) + token.slice(firstDot + 1).replace(/\./g, '');
+          });
+        // 2. Add thousands commas aligned to the final value
         // For KRW 00 mode: e.g. '45' -> '4,5' (+ gray '00' = '4,500'), '1000' -> '100,0' (+ gray '00' = '100,000')
         // For KRW 000 mode: e.g. '15' -> '15' (+ gray ',000' = '15,000'), '1000' -> '1,000' (+ gray ',000' = '1,000,000')
-        return raw.replace(/,/g, '').replace(/(\d+)(?:\.(\d*))?/g, (match, intPart, decPart) => {
+        return sanitized.replace(/(\d+)(?:\.(\d*))?/g, (match, intPart, decPart) => {
           if (decPart === undefined && trailingZeroMultiplier === 100) {
             const fullWithCommas = (intPart + '00').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
             return fullWithCommas.slice(0, -2);
@@ -671,14 +1003,14 @@
         strip.classList.remove('hidden');
         const totalInActive = state.baseAUD * state.rates[state.activeCurrency];
         const meta = CURRENCY_META[state.activeCurrency];
-        summary.textContent = `已加 ${state.basket.length} 件 · 合计 ${meta.symbol}${formatAmount(totalInActive, state.activeCurrency)}`;
+        summary.textContent = t().basketSummary(state.basket.length, `${meta.symbol}${formatAmount(totalInActive, state.activeCurrency)}`);
 
         chips.innerHTML = '';
         state.basket.forEach((item) => {
           const itemMeta = CURRENCY_META[item.origCurrency];
           const chip = document.createElement('span');
           chip.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-medium tabular-nums text-emerald-800';
-          chip.innerHTML = `<span>${itemMeta.symbol}${formatAmount(item.origAmount, item.origCurrency)}</span><button type="button" data-remove-basket="${item.id}" class="text-emerald-500 hover:text-rose-600 font-bold leading-none cursor-pointer" title="移除">×</button>`;
+          chip.innerHTML = `<span>${itemMeta.symbol}${formatAmount(item.origAmount, item.origCurrency)}</span><button type="button" data-remove-basket="${item.id}" class="text-emerald-500 hover:text-rose-600 font-bold leading-none cursor-pointer" title="${t().remove}">×</button>`;
           chip.querySelector('button').addEventListener('click', () => {
             state.basket = state.basket.filter((x) => x.id !== item.id);
             syncBaseAUD();
@@ -746,7 +1078,7 @@
       function copyText(text, label) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => {
-            showToast(`Copied ${label}: ${text}`, 'success');
+            showToast(t().toastCopied(label, text), 'success');
           }).catch(() => fallbackCopy(text, label));
         } else {
           fallbackCopy(text, label);
@@ -763,9 +1095,9 @@
           ta.select();
           document.execCommand('copy');
           ta.remove();
-          showToast(`Copied ${label}: ${text}`, 'success');
+          showToast(t().toastCopied(label, text), 'success');
         } catch (err) {
-          showToast('Could not copy to clipboard', 'error');
+          showToast(t().toastCopyFail, 'error');
         }
       }
 
@@ -805,7 +1137,7 @@
 
       function calculateTaxRefund(countryCode, amountLocal) {
         if (!Number.isFinite(amountLocal) || amountLocal <= 0) {
-          return { eligible: false, refund: 0, net: 0, pct: 0, minSpend: countryCode === 'KRW' ? 15000 : countryCode === 'AUD' ? 300 : 200, statusText: '输入金额计算退税', ruleNote: '' };
+          return { eligible: false, refund: 0, net: 0, pct: 0, minSpend: countryCode === 'KRW' ? 15000 : countryCode === 'AUD' ? 300 : 200, statusText: t().taxEnterAmount, ruleNote: '' };
         }
 
         if (countryCode === 'KRW') {
@@ -818,8 +1150,8 @@
               net: amountLocal,
               pct: 0,
               minSpend,
-              statusText: `差 ₩${formatAmount(gap, 'KRW')} 满起退额`,
-              ruleNote: '韩国：单笔满 ₩15,000 起退；<₩100万可店内即退，超额需机场退税'
+              statusText: t().taxGap('₩', formatAmount(gap, 'KRW')),
+              ruleNote: t().taxKrwRuleBelow
             };
           }
           let refund = 0;
@@ -842,8 +1174,8 @@
             net: Math.max(0, amountLocal - refund),
             pct: (refund / amountLocal) * 100,
             minSpend,
-            statusText: isInstant ? '✓ 可店内即退 (<₩100万)' : '✓ 需机场/市区退税',
-            ruleNote: '韩国：10% VAT 阶梯退税表估算 (实际约3%–7.5%，视退税机构而定)'
+            statusText: isInstant ? t().taxKrwInstant : t().taxKrwAirport,
+            ruleNote: t().taxKrwRuleOk
           };
         }
 
@@ -857,8 +1189,8 @@
               net: amountLocal,
               pct: 0,
               minSpend,
-              statusText: `差 A$${formatAmount(gap, 'AUD')} 满 A$300`,
-              ruleNote: '澳洲 TRS：同一 ABN 商家满 A$300 可退 1/11 GST (9.09%)，离境前60天内'
+              statusText: t().taxGap('A$', formatAmount(gap, 'AUD')),
+              ruleNote: t().taxAudRuleBelow
             };
           }
           const refund = amountLocal / 11;
@@ -868,8 +1200,8 @@
             net: Math.max(0, amountLocal - refund),
             pct: (1 / 11) * 100,
             minSpend,
-            statusText: '✓ 符合澳洲 TRS 退税',
-            ruleNote: '澳洲 TRS：精确退还 1/11 GST (约9.09%)，无代办费，需机场核验物品'
+            statusText: t().taxAudOk,
+            ruleNote: t().taxAudRuleOk
           };
         }
 
@@ -884,12 +1216,12 @@
             net: amountLocal,
             pct: 0,
             minSpend,
-            statusText: `差 ¥${formatAmount(gap, 'CNY')} 满 ¥200`,
-            ruleNote: '中国离境退税：同店同日满 ¥200 起退 (13%税率实退9%，9%税率实退6%)'
+            statusText: t().taxGap('¥', formatAmount(gap, 'CNY')),
+            ruleNote: t().taxCnyRuleBelow
           };
         }
         const refund = amountLocal * netRate;
-        const cashNote = refund > 20000 ? '✓ 仅限银行卡转账 (>¥2万)' : '✓ 可选现金/转账/支付宝';
+        const cashNote = refund > 20000 ? t().taxCnyTransfer : t().taxCnyCash;
         return {
           eligible: true,
           refund,
@@ -897,7 +1229,7 @@
           pct: netRate * 100,
           minSpend,
           statusText: cashNote,
-          ruleNote: '中国离境退税：已扣2%代理手续费；退税额≤¥2万可选现金，90天内离境'
+          ruleNote: t().taxCnyRuleOk
         };
       }
 
@@ -963,10 +1295,10 @@
         const badge = document.getElementById('rateSourceBadge');
         if (state.rateSource === 'custom') {
           badge.className = 'shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200';
-          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Custom';
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>${t().custom}`;
         } else if (state.rateSource === 'live') {
           badge.className = 'shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
-          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>Live · ${state.rateTimestamp}`;
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>${t().livePrefix} · ${state.rateTimestamp}`;
         } else {
           badge.className = 'shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
           badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${state.rateTimestamp}`;
@@ -1008,13 +1340,13 @@
               input.value = state.rawInput;
             }
             if (state.basket.length > 0) {
-              sub.textContent = `合计 ${CURRENCY_META[code].symbol}${formatAmount(values[code].midMarket, code)}`;
+              sub.textContent = `${t().totalPrefix} ${CURRENCY_META[code].symbol}${formatAmount(values[code].midMarket, code)}`;
               sub.className = code === 'KRW' ? 'text-[10px] text-right font-semibold text-emerald-700 tabular-nums truncate' : 'mt-1 text-[10px] text-right font-semibold text-emerald-700 tabular-nums';
             } else if (isMathExpr) {
               sub.textContent = `= ${CURRENCY_META[code].symbol}${formatAmount(values[code].midMarket, code)}`;
               sub.className = code === 'KRW' ? 'text-[10px] text-right font-medium text-indigo-600 tabular-nums truncate' : 'mt-1 text-[10px] text-right font-medium text-indigo-600 tabular-nums';
             } else if (code === 'KRW' && state.krwZeroMultiplier > 1 && state.baseAUD > 0) {
-              sub.textContent = `实际按 ₩${formatAmount(values[code].midMarket, 'KRW')} 计算`;
+              sub.textContent = `${t().actualPrefix} ₩${formatAmount(values[code].midMarket, 'KRW')} ${t().actualSuffix}`.trim();
               sub.className = 'text-[10px] text-right text-slate-400 tabular-nums truncate';
             } else {
               sub.textContent = '';
@@ -1048,10 +1380,10 @@
         // Fee summary
         const feeText = document.getElementById('feeSummaryText');
         if (state.feePct > 0) {
-          feeText.textContent = `−${state.feePct}% spread`;
+          feeText.textContent = `−${state.feePct}% ${t().spreadSuffix}`;
           feeText.className = 'text-[10px] font-medium text-amber-700 truncate hidden sm:inline';
         } else {
-          feeText.textContent = 'Mid-market';
+          feeText.textContent = t().midMarket;
           feeText.className = 'text-[10px] text-slate-400 truncate hidden sm:inline';
         }
 
@@ -1093,7 +1425,7 @@
       function renderRefTable() {
         const src = state.activeCurrency;
         const others = ['KRW', 'AUD', 'CNY'].filter((c) => c !== src);
-        document.getElementById('refTableTitle').textContent = `Quick Reference (${src})`;
+        document.getElementById('refTableTitle').textContent = t().refTitle(src);
         document.getElementById('refCol0').textContent = src;
         document.getElementById('refCol1').textContent = others[0];
         document.getElementById('refCol2').textContent = others[1];
@@ -1231,7 +1563,7 @@
         if (state.saved.length === 0) {
           clearBtn.classList.add('hidden');
           list.className = 'text-xs text-slate-400 py-4 text-center';
-          list.innerHTML = 'No saved conversions yet. Tap <strong class="text-slate-600">Save</strong> above to bookmark a total.';
+          list.innerHTML = t().savedEmpty;
           return;
         }
 
@@ -1266,7 +1598,7 @@
             state.rawInput = formatInputWithCommas(String(Number((srcVal / mult).toFixed(CURRENCY_META[item.source].decimals))), mult);
             syncFeeUI();
             renderConverter(false);
-            showToast('Loaded saved conversion');
+            showToast(t().toastLoaded);
           });
           list.appendChild(card);
         });
@@ -1401,7 +1733,7 @@
 
       document.getElementById('copyNetBtn').addEventListener('click', () => {
         const text = document.getElementById('taxNetPrimary').textContent;
-        copyText(text, '退税后实付');
+        copyText(text, t().netCopyLabel);
       });
 
       // Wire copy buttons
@@ -1468,7 +1800,7 @@
       document.getElementById('addItemBtn').addEventListener('click', () => {
         const evaluated = safeEvaluateExpression(state.rawInput);
         if (evaluated === null || evaluated <= 0) {
-          showToast('请先输入当前商品金额再点 +', 'error');
+          showToast(t().toastAddFirst, 'error');
           return;
         }
         const origAmount = evaluated * getActiveMultiplier(state.activeCurrency);
@@ -1484,14 +1816,14 @@
         const activeEl = document.getElementById(`input-${state.activeCurrency}`);
         skipNextSelect = true;
         activeEl.focus();
-        showToast(`已加入 ${CURRENCY_META[state.activeCurrency].symbol}${formatAmount(origAmount, state.activeCurrency)}`, 'success');
+        showToast(t().toastAdded(`${CURRENCY_META[state.activeCurrency].symbol}${formatAmount(origAmount, state.activeCurrency)}`), 'success');
       });
 
       document.getElementById('clearBasketBtn').addEventListener('click', () => {
         state.basket = [];
         syncBaseAUD();
         renderConverter(false);
-        showToast('已清空购物清单');
+        showToast(t().toastClearedBasket);
       });
 
       // Wire clear button
@@ -1502,7 +1834,7 @@
         state.inputAUD = 0;
         if (hadBasket && inputEmpty) {
           state.basket = [];
-          showToast('已清空清单与输入');
+          showToast(t().toastClearedAll);
         }
         syncBaseAUD();
         renderConverter(false);
@@ -1512,7 +1844,7 @@
       // Wire save snapshot button
       document.getElementById('saveSnapshotBtn').addEventListener('click', () => {
         if (state.baseAUD <= 0) {
-          showToast('Enter an amount > 0 to save', 'error');
+          showToast(t().toastSaveZero, 'error');
           return;
         }
         const values = getConvertedValues();
@@ -1526,19 +1858,19 @@
           krw: values.KRW.effective,
           aud: values.AUD.effective,
           cny: values.CNY.effective,
-          time: state.basket.length > 0 ? `${timeStr} · ${state.basket.length + (state.inputAUD > 0 ? 1 : 0)}件` : timeStr
+          time: state.basket.length > 0 ? `${timeStr} · ${t().itemsSuffix(state.basket.length + (state.inputAUD > 0 ? 1 : 0))}` : timeStr
         });
         if (state.saved.length > 12) state.saved.pop();
         persistSaved();
         renderSaved();
-        showToast('Saved conversion', 'success');
+        showToast(t().toastSaved, 'success');
       });
 
       document.getElementById('clearSavedBtn').addEventListener('click', () => {
         state.saved = [];
         persistSaved();
         renderSaved();
-        showToast('Cleared saved conversions');
+        showToast(t().toastClearedSaved);
       });
 
       // Wire bottom view tabs
@@ -1548,17 +1880,44 @@
         });
       });
 
-      // Header Rates button jumps directly to Rates tab (or scrolls/focuses it on desktop)
-      document.getElementById('toggleCustomRatesBtn').addEventListener('click', () => {
-        if (window.innerWidth >= 640) {
-          const el = document.getElementById('customAudKrw');
-          if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            el.focus();
-          }
-        } else {
-          switchView(state.activeView === 'rates' ? 'tax' : 'rates');
+      // Header language popup menu (中文 / English / 한국어)
+      const langMenuWrap = document.getElementById('langMenuWrap');
+      const langMenuBtn = document.getElementById('langMenuBtn');
+      const langMenuPopup = document.getElementById('langMenuPopup');
+
+      function setLangMenuOpen(open) {
+        langMenuPopup.classList.toggle('hidden', !open);
+        langMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      langMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setLangMenuOpen(langMenuPopup.classList.contains('hidden'));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!langMenuWrap.contains(e.target)) {
+          setLangMenuOpen(false);
         }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          setLangMenuOpen(false);
+        }
+      });
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextLang = btn.dataset.lang;
+          setLangMenuOpen(false);
+          if (!I18N[nextLang] || state.lang === nextLang) return;
+          state.lang = nextLang;
+          try { localStorage.setItem(LANG_STORAGE_KEY, nextLang); } catch (err) {}
+          applyLanguage();
+          renderConverter(false);
+          renderSaved();
+        });
       });
 
       document.getElementById('customAudKrw').addEventListener('input', (e) => {
@@ -1584,7 +1943,7 @@
         state.rateSource = 'baseline';
         state.rateTimestamp = 'Dec 21';
         renderConverter(false);
-        showToast('Reset to Dec 21 market rates');
+        showToast(t().toastResetMarket);
       });
 
       // Live rate fetcher (runs automatically on load and on manual Live button click)
@@ -1596,7 +1955,7 @@
         icon.classList.add('animate-spin');
         if (isAuto) {
           badge.className = 'shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200';
-          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse"></span>Syncing…';
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse"></span>${t().syncing}`;
         }
         try {
           const res = await fetch('https://open.er-api.com/v6/latest/AUD');
@@ -1616,17 +1975,17 @@
             state.rateTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             renderConverter(false);
             if (!isAuto) {
-              showToast('Updated to latest live FX rates', 'success');
+              showToast(t().toastLiveOk, 'success');
             }
           } else {
             throw new Error('Missing currency pairs');
           }
         } catch (err) {
           state.rateSource = 'baseline';
-          state.rateTimestamp = 'Dec 21 · Offline';
+          state.rateTimestamp = t().offline;
           updateBadge();
           if (!isAuto) {
-            showToast('Live feed unavailable — keeping Dec 21 rates', 'error');
+            showToast(t().toastLiveFail, 'error');
           }
         } finally {
           btn.disabled = false;
@@ -1646,7 +2005,9 @@
         });
       });
 
-      // Initial render & automatic live rate fetch
+      // Initial render, auto-detect system language & automatic live rate fetch
+      state.lang = detectInitialLang();
+      applyLanguage();
       loadSaved();
       syncFeeUI();
       renderConverter(false);
