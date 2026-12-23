@@ -826,6 +826,7 @@
         rateTimestamp: 'Dec 21',
         activeCurrency: 'KRW',
         krwZeroMultiplier: 100, // 1 | 100 ('00') | 1000 ('000')
+        prevKrwZeroMultiplier: null, // remembers trailing-zero mode when auto-turned off by decimal point
         rawInput: '100,0',
         inputAUD: 100000 / BASELINE_RATES.KRW,
         basket: [], // [{ id, origCurrency, origAmount }]
@@ -946,7 +947,7 @@
             return fullWithCommas.slice(0, -2);
           }
           const withCommas = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-          return decPart !== undefined ? `${withCommas}.${decPart}` : withCommas;
+          return decPart !== undefined ? `${withCommas}.${decPart.slice(0, 2)}` : withCommas;
         });
       }
 
@@ -1022,6 +1023,13 @@
 
       function getActiveMultiplier(code = state.activeCurrency) {
         return code === 'KRW' ? state.krwZeroMultiplier : 1;
+      }
+
+      function restoreKrwZeroIfAutoDisabled() {
+        if (state.prevKrwZeroMultiplier !== null) {
+          state.krwZeroMultiplier = state.prevKrwZeroMultiplier;
+          state.prevKrwZeroMultiplier = null;
+        }
       }
 
       function syncKrwZeroUI() {
@@ -1375,7 +1383,7 @@
         const audCnyEl = document.getElementById('customAudCny');
         if (document.activeElement !== audKrwEl) audKrwEl.value = state.rates.KRW.toFixed(4);
         if (document.activeElement !== audCnyEl) audCnyEl.value = state.rates.CNY.toFixed(6);
-        document.getElementById('derivedCnyKrw').textContent = `${cnyToKrw.toFixed(4)} KRW`;
+        document.getElementById('derivedCnyKrw').textContent = `${cnyToKrw.toFixed(2)} KRW`;
 
         // Fee summary
         const feeText = document.getElementById('feeSummaryText');
@@ -1467,9 +1475,9 @@
         const krw1kCny = (1000 / audKrw) * audCny;
 
         grid.innerHTML = `
-          <div class="flex items-center justify-between gap-2"><strong class="text-slate-700">1 AUD</strong><span>₩${audKrw.toFixed(2)} · ¥${audCny.toFixed(4)}</span></div>
-          <div class="flex items-center justify-between gap-2"><strong class="text-slate-700">1 CNY</strong><span>₩${cnyKrw.toFixed(2)} · A$${cnyAud.toFixed(4)}</span></div>
-          <div class="flex items-center justify-between gap-2"><strong class="text-slate-700">1,000 KRW</strong><span>A$${krw1kAud.toFixed(4)} · ¥${krw1kCny.toFixed(4)}</span></div>
+          <div class="flex items-center justify-between gap-2"><strong class="text-slate-700">1 AUD</strong><span>₩${audKrw.toFixed(2)} · ¥${audCny.toFixed(2)}</span></div>
+          <div class="flex items-center justify-between gap-2"><strong class="text-slate-700">1 CNY</strong><span>₩${cnyKrw.toFixed(2)} · A$${cnyAud.toFixed(2)}</span></div>
+          <div class="flex items-center justify-between gap-2"><strong class="text-slate-700">1,000 KRW</strong><span>A$${krw1kAud.toFixed(2)} · ¥${krw1kCny.toFixed(2)}</span></div>
         `;
       }
 
@@ -1687,6 +1695,16 @@
           const code = e.target.dataset.currency;
           state.activeCurrency = code;
           state.taxCountryManual = false;
+          if (code === 'KRW') {
+            if (e.target.value.includes('.')) {
+              if (state.krwZeroMultiplier > 1) {
+                state.prevKrwZeroMultiplier = state.krwZeroMultiplier;
+                state.krwZeroMultiplier = 1;
+              }
+            } else {
+              restoreKrwZeroIfAutoDisabled();
+            }
+          }
           const formatted = formatInputWithCommas(e.target.value, getActiveMultiplier(code));
           state.rawInput = formatted;
           setFormattedInputValue(e.target, formatted);
@@ -1751,6 +1769,7 @@
       document.querySelectorAll('.krw-zero-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const nextMult = Number(btn.dataset.krwZeros);
+          state.prevKrwZeroMultiplier = null;
           if (state.krwZeroMultiplier === nextMult) return;
           state.krwZeroMultiplier = nextMult;
           if (state.activeCurrency === 'KRW') {
@@ -1811,6 +1830,7 @@
         });
         state.rawInput = '';
         state.inputAUD = 0;
+        if (state.activeCurrency === 'KRW') restoreKrwZeroIfAutoDisabled();
         syncBaseAUD();
         renderConverter(false);
         const activeEl = document.getElementById(`input-${state.activeCurrency}`);
@@ -1832,6 +1852,7 @@
         const inputEmpty = state.rawInput.trim() === '';
         state.rawInput = '';
         state.inputAUD = 0;
+        if (state.activeCurrency === 'KRW') restoreKrwZeroIfAutoDisabled();
         if (hadBasket && inputEmpty) {
           state.basket = [];
           showToast(t().toastClearedAll);
