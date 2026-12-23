@@ -949,6 +949,10 @@
         // 1. Strip commas and collapse multiple decimal points inside each number token (e.g. '12.3.4' -> '12.34', '1..2' -> '1.2')
         const sanitized = raw
           .replace(/,/g, '')
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-')
+          .replace(/[^0-9.+\-*/()]/g, '')
           .replace(/[0-9.]+/g, (token) => {
             const firstDot = token.indexOf('.');
             if (firstDot === -1) return token;
@@ -976,12 +980,19 @@
           input.value = formatted;
           return;
         }
-        // Count non-comma characters before cursor so caret stays anchored accurately
-        const nonCommaBefore = prevVal.slice(0, prevCursor).replace(/,/g, '').length;
+        // Count allowed non-comma characters before cursor, accounting for auto-prepended '0' on leading dots (e.g. '.' -> '0.')
+        const rawBefore = prevVal.slice(0, prevCursor)
+          .replace(/,/g, '')
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-')
+          .replace(/[^0-9.+\-*/()]/g, '');
+        const prependedZeros = (rawBefore.match(/(?:^|[^0-9.])\./g) || []).length;
+        const targetNonComma = rawBefore.length + prependedZeros;
         input.value = formatted;
         let nextCursor = 0;
         let seen = 0;
-        while (nextCursor < formatted.length && seen < nonCommaBefore) {
+        while (nextCursor < formatted.length && seen < targetNonComma) {
           if (formatted[nextCursor] !== ',') seen++;
           nextCursor++;
         }
@@ -1812,7 +1823,12 @@
           state.activeCurrency = code;
           state.taxCountryManual = false;
           if (code === 'KRW') {
-            if (e.target.value.includes('.')) {
+            const cleanedVal = e.target.value
+              .replace(/×/g, '*')
+              .replace(/÷/g, '/')
+              .replace(/−/g, '-')
+              .replace(/[^0-9.+\-*/()]/g, '');
+            if (/[.+\-*/()]/.test(cleanedVal)) {
               if (state.krwZeroMultiplier > 1) {
                 state.prevKrwZeroMultiplier = state.krwZeroMultiplier;
                 state.krwZeroMultiplier = 1;
