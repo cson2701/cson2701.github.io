@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>KRW · AUD · CNY Tri-Currency Converter &amp; Tax Refund</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FX Calc" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M16 24h28m0 0-7-7m7 7-7 7M48 40H20m0 0 7-7m-7 7 7 7' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAEQ0lEQVR42u3dPVIbWRiG0b632ANVZj84xBEJgXeA12J24ICEyIRmP7iKVeBIVV1YCIm+f/31eaIJhXT08kkz9qRpkK4un18nrbbHp4s0wuNIACsS8ASxIuFOECsS7gSyIsFOICsS7AyzelbaTAJZkdY6w6xIa51hViTUCWRFOkEyzIq01hlmRUKdYVYk1Gcj/yDXt+c3Xs7xerh7uR/1saXS7xCAAe/5ITGNgBlksEuhTr0wH4N45F9tW673a3cIdRfQ7z0hAMcCXuv1/BToGphBBrs26tQTM8jbgd0KdRPQb39AkLcJu/Trvg90hlm1evtal/42a5/VvOZ3qKA+eHKUXOf5AwdZNU3MT4+8pgeuOGtda6lzTcxSayu55LnhZlaPm3puN7d64FILG8VAu5s1wj2dS5wb7mb1vqd3hnPNd57U2kr2tCpSi0G7nTXSLZ394VdF6ery+XXRQltnjbbSbmi5oSWgpZFBu5814h1toWWhJaAloCWgBbQEtAbo958vngSgoQZaw6MGG2hrDbSsNdCy1kALaqC16RMEaGsNtKw10LLWQAtqoLXhEwRohVproBVqrc8si/Y9p9++/rXQcoIALScI0LLWQGsDaw20Qq010Dqp0b/9OPMSKQJkC61wmC20wkC20AqHGWiFwhzi5Fjzk1+ikl+jRXguLbRCDYMPhSCH+nksNMxAC2Ynh0C20ILZQmuDkC00zEALZieHQLbQgtlCgywLDTPQghloCWgJaAEtAS0BLQHdsp+//AXqQMOsQfKvvkG20DDLQoMsCw2zgIbZyQGyLDTMstAgy0LDrC2DhtnJAbIsNMyy0CAL6LaYt/4m+fF9vX+SPMMsCw2yLDTMstAgK9ZCw6xQoNf8iVtAv4sabIX7UAi1QoG21goH2lorJGiota/V/8dJO9Qlv97zRrHQ1lpA+8AooK21tgYaaqDDogYbaGstoK21gLbWAhpqAe0EAdpaC2hrLaCttYCGWkALaAloCWgJaKkI6Ie7l/vdP1/fnt94KrWkuaG5LQstCy0BLUUD7Y7WSPfzNE1Tfny6SJ5SRejx6SItPjmstEZZZze03NCnvOOk1lby7vYodXZIPQztDOcaD8hKq/XtXP2Ghlo9bOS3k13y1wbU+ghziXWe2y2+0O5p9bSSaz9QK63ad/O8/86Mq8vn15F/vciZ8d65UfVDoZtaPUYtfyQeao2KeZ/VvXhLnh2HIDtBtgG51mt9NOiWqMGODbkl5oOga6EGG+RamLuBPvaWBnxdgFu9dp8GXRu1D4qxajFAH31pcdQ3Gi1Qgw3yUsxHg26JGnCAP4t5mgb/n9e7oXVqufQ7ROq1zieBhlqjYz4ZNNQaGfNJHwpH+aAokIsutLXWqJgXg4ZaI2FefHI4QTQK5GILba01kplqAK21eoxf9UUFWy1/izc9EeCGuHbdbl64IQ4FGnCAa/QP75KCYO0hUNMAAAAASUVORK5CYII=" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -513,6 +520,8 @@
 
       const LANG_STORAGE_KEY = 'krw_aud_cny_lang_v1';
       const STORAGE_KEY = 'krw_aud_cny_saved_v1';
+      const APP_STATE_KEY = 'krw_aud_cny_state_v1';
+      const CHART_STORAGE_KEY = 'krw_aud_cny_chart_v1';
 
       const I18N = {
         zh: {
@@ -566,13 +575,13 @@
           taxCnyRuleOk: '中国离境退税：已扣2%代理手续费；退税额≤¥2万可选现金，90天内离境',
           refTitle: (c) => `常用金额速查 (${c})`,
           refTapHint: '点击填入',
-          chartDate: '2026-12-21 (00:00–09:27 UTC)',
+          chartDate: '2026-12-21 静态参考快照',
           chartRange: '区间',
           savedTitle: '已保存记录',
           clearAll: '清空全部',
           savedEmpty: '暂无保存记录，点击上方「<strong>保存</strong>」即可收藏当前金额。',
           customRatesTitle: '自定义汇率 (每 1 AUD)',
-          resetMarket: '恢复市场价',
+          resetMarket: '恢复实时汇率',
           derivedCny: '换算 1 CNY → KRW',
           ratesTip: '提示：任意输入框都支持简单算式，例如 <span class="font-mono text-slate-600">15000+8000</span> 或 <span class="font-mono text-slate-600">45*3</span>。',
           toastCopied: (label, val) => `已复制 ${label}：${val}`,
@@ -585,7 +594,7 @@
           toastSaved: '已保存当前换算',
           toastClearedSaved: '已清空保存记录',
           toastLoaded: '已载入保存记录',
-          toastResetMarket: '已恢复 12月21日 基准汇率',
+          toastResetMarket: '已恢复最新实时汇率',
           toastLiveOk: '已更新为最新实时汇率',
           toastLiveFail: '实时接口暂不可用，保留基准汇率',
           remove: '移除',
@@ -643,13 +652,13 @@
           taxCnyRuleOk: 'China: Net after 2% fee; depart within 90 days (cash up to ¥20k)',
           refTitle: (c) => `Quick Reference (${c})`,
           refTapHint: 'Tap row to load',
-          chartDate: 'Dec 21, 2026 (00:00–09:27 UTC)',
+          chartDate: 'Dec 21, 2026 · Static reference',
           chartRange: 'Range',
           savedTitle: 'Saved Snapshots',
           clearAll: 'Clear all',
           savedEmpty: 'No saved conversions yet. Tap <strong>Save</strong> above to bookmark a total.',
           customRatesTitle: 'Custom Rates (per 1 AUD)',
-          resetMarket: 'Reset market',
+          resetMarket: 'Reset to live',
           derivedCny: 'Derived 1 CNY → KRW',
           ratesTip: 'Tip: Simple math works in any input, e.g. <span class="font-mono text-slate-600">15000+8000</span> or <span class="font-mono text-slate-600">45*3</span>.',
           toastCopied: (label, val) => `Copied ${label}: ${val}`,
@@ -662,7 +671,7 @@
           toastSaved: 'Saved snapshot',
           toastClearedSaved: 'Cleared saved snapshots',
           toastLoaded: 'Loaded saved snapshot',
-          toastResetMarket: 'Reset to Dec 21 baseline rates',
+          toastResetMarket: 'Reset to latest live rates',
           toastLiveOk: 'Updated to latest live FX rates',
           toastLiveFail: 'Live feed unavailable — keeping Dec 21 rates',
           remove: 'Remove',
@@ -720,13 +729,13 @@
           taxCnyRuleOk: '중국: 2% 수수료 차감 후, 90일 이내 출국 시 환급',
           refTitle: (c) => `빠른 환산표 (${c})`,
           refTapHint: '탭하여 입력',
-          chartDate: '2026-12-21 (00:00–09:27 UTC)',
+          chartDate: '2026-12-21 정적 참고 스냅샷',
           chartRange: '범위',
           savedTitle: '저장된 내역',
           clearAll: '전체 삭제',
           savedEmpty: '저장된 내역이 없습니다. 위 <strong>저장</strong> 버튼을 눌러 보관하세요.',
           customRatesTitle: '사용자 환율 (1 AUD 기준)',
-          resetMarket: '기준환율 복원',
+          resetMarket: '실시간 복원',
           derivedCny: '계산 1 CNY → KRW',
           ratesTip: '팁: 입력창에서 <span class="font-mono text-slate-600">15000+8000</span>, <span class="font-mono text-slate-600">45*3</span> 같은 수식도 바로 계산됩니다.',
           toastCopied: (label, val) => `${label} 복사됨: ${val}`,
@@ -739,7 +748,7 @@
           toastSaved: '현재 환산을 저장했습니다',
           toastClearedSaved: '저장된 내역을 삭제했습니다',
           toastLoaded: '저장된 내역을 불러왔습니다',
-          toastResetMarket: '12월 21일 기준환율로 복원됨',
+          toastResetMarket: '최신 실시간 환율로 복원됨',
           toastLiveOk: '최신 실시간 환율로 업데이트됨',
           toastLiveFail: '실시간 환율 조회 실패 — 기준환율 유지',
           remove: '삭제',
@@ -809,7 +818,7 @@
         document.getElementById('taxMinQuickBtn').textContent = d.fillMin;
 
         document.getElementById('refTapHint').textContent = d.refTapHint;
-        document.getElementById('chartDateLabel').textContent = d.chartDate;
+        document.getElementById('chartDateLabel').textContent = state.chartIsLive && state.chartMeta ? `30D · ${state.chartMeta.start}–${state.chartMeta.end} (Frankfurter)` : d.chartDate;
         document.getElementById('chartRangeLabel').textContent = d.chartRange;
         document.getElementById('savedTitle').textContent = d.savedTitle;
         document.getElementById('clearSavedBtn').textContent = d.clearAll;
@@ -821,6 +830,12 @@
 
       const state = {
         rates: { ...BASELINE_RATES },
+        lastLiveRates: null,
+        lastLiveTimestamp: '',
+        chartIsLive: false,
+        chartMeta: null,
+        chartData: INTRADAY_DATA,
+        chartLabels: INTRADAY_LABELS,
         lang: 'en',
         rateSource: 'baseline',
         rateTimestamp: 'Dec 21',
@@ -903,8 +918,9 @@
             if (dotCount > 1) return null;
             pos++;
           }
-          if (pos === start || cleaned.slice(start, pos) === '.') return null;
-          return parseFloat(cleaned.slice(start, pos));
+          const rawNum = cleaned.slice(start, pos);
+          if (pos === start || rawNum === '.') return null;
+          return parseFloat(rawNum.startsWith('.') ? `0${rawNum}` : rawNum);
         }
 
         const result = parseExpr();
@@ -936,7 +952,8 @@
           .replace(/[0-9.]+/g, (token) => {
             const firstDot = token.indexOf('.');
             if (firstDot === -1) return token;
-            return token.slice(0, firstDot + 1) + token.slice(firstDot + 1).replace(/\./g, '');
+            const collapsed = token.slice(0, firstDot + 1) + token.slice(firstDot + 1).replace(/\./g, '');
+            return collapsed.startsWith('.') ? `0${collapsed}` : collapsed;
           });
         // 2. Add thousands commas aligned to the final value
         // For KRW 00 mode: e.g. '45' -> '4,5' (+ gray '00' = '4,500'), '1000' -> '100,0' (+ gray '00' = '100,000')
@@ -1014,6 +1031,7 @@
           chip.innerHTML = `<span>${itemMeta.symbol}${formatAmount(item.origAmount, item.origCurrency)}</span><button type="button" data-remove-basket="${item.id}" class="text-emerald-500 hover:text-rose-600 font-bold leading-none cursor-pointer" title="${t().remove}">×</button>`;
           chip.querySelector('button').addEventListener('click', () => {
             state.basket = state.basket.filter((x) => x.id !== item.id);
+            persistAppState();
             syncBaseAUD();
             renderConverter(false);
           });
@@ -1126,6 +1144,100 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.saved));
         } catch (err) {
           // Ignore storage quota / sandbox restrictions
+        }
+      }
+
+      function persistAppState() {
+        try {
+          const payload = {
+            basket: state.basket,
+            feePct: state.feePct,
+            krwZeroMultiplier: state.prevKrwZeroMultiplier !== null ? state.prevKrwZeroMultiplier : state.krwZeroMultiplier,
+            rates: state.rates,
+            rateSource: state.rateSource,
+            rateTimestamp: state.rateTimestamp,
+            lastLiveRates: state.lastLiveRates,
+            lastLiveTimestamp: state.lastLiveTimestamp
+          };
+          localStorage.setItem(APP_STATE_KEY, JSON.stringify(payload));
+        } catch (err) {}
+      }
+
+      function loadAppState() {
+        try {
+          const raw = localStorage.getItem(APP_STATE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') return;
+          if (Array.isArray(data.basket)) {
+            state.basket = data.basket.filter((item) => item && CURRENCY_META[item.origCurrency] && Number.isFinite(item.origAmount) && item.origAmount > 0);
+          }
+          if (Number.isFinite(data.feePct) && data.feePct >= 0 && data.feePct <= 25) {
+            state.feePct = data.feePct;
+          }
+          if (data.krwZeroMultiplier === 1 || data.krwZeroMultiplier === 100 || data.krwZeroMultiplier === 1000) {
+            state.krwZeroMultiplier = data.krwZeroMultiplier;
+          }
+          if (data.lastLiveRates && Number.isFinite(data.lastLiveRates.KRW) && Number.isFinite(data.lastLiveRates.CNY)) {
+            state.lastLiveRates = { AUD: 1, KRW: Number(data.lastLiveRates.KRW), CNY: Number(data.lastLiveRates.CNY) };
+            state.lastLiveTimestamp = typeof data.lastLiveTimestamp === 'string' ? data.lastLiveTimestamp : '';
+          }
+          if (data.rates && Number.isFinite(data.rates.KRW) && Number.isFinite(data.rates.CNY) && data.rates.KRW > 0 && data.rates.CNY > 0) {
+            state.rates = { AUD: 1, KRW: Number(data.rates.KRW), CNY: Number(data.rates.CNY) };
+            if (data.rateSource === 'custom' || data.rateSource === 'live') {
+              state.rateSource = data.rateSource;
+              state.rateTimestamp = typeof data.rateTimestamp === 'string' ? data.rateTimestamp : '';
+            }
+          }
+        } catch (err) {}
+      }
+
+      function loadChartCache() {
+        try {
+          const raw = localStorage.getItem(CHART_STORAGE_KEY);
+          if (!raw) return;
+          const cached = JSON.parse(raw);
+          if (cached && Array.isArray(cached.labels) && cached.labels.length > 1 && cached.data && cached.data.AUD_KRW) {
+            state.chartLabels = cached.labels;
+            state.chartData = cached.data;
+            state.chartMeta = cached.meta || null;
+            state.chartIsLive = true;
+          }
+        } catch (err) {}
+      }
+
+      async function fetchChartHistory() {
+        try {
+          const d = new Date();
+          d.setUTCDate(d.getUTCDate() - 30);
+          const startStr = d.toISOString().slice(0, 10);
+          const res = await fetch(`https://api.frankfurter.dev/v1/${startStr}..?base=AUD&symbols=KRW,CNY`);
+          if (!res.ok) throw new Error('Chart fetch failed');
+          const json = await res.json();
+          const dates = Object.keys(json && json.rates ? json.rates : {}).sort();
+          if (dates.length < 2) throw new Error('Not enough history points');
+          const labels = dates.map((dt) => dt.slice(5).replace('-', '/'));
+          const audKrwVals = dates.map((dt) => Number(json.rates[dt].KRW));
+          const audCnyVals = dates.map((dt) => Number(json.rates[dt].CNY));
+          const cnyKrwVals = dates.map((dt) => Number(json.rates[dt].KRW) / Number(json.rates[dt].CNY));
+          const pct = (arr) => arr[0] > 0 ? ((arr[arr.length - 1] - arr[0]) / arr[0]) * 100 : 0;
+          const chartData = {
+            AUD_KRW: { label: '1 AUD in KRW', unit: 'KRW', decimals: 2, changePct: pct(audKrwVals), color: '#4f46e5', values: audKrwVals },
+            AUD_CNY: { label: '1 AUD in CNY', unit: 'CNY', decimals: 4, changePct: pct(audCnyVals), color: '#0ea5e9', values: audCnyVals },
+            CNY_KRW: { label: '1 CNY in KRW', unit: 'KRW', decimals: 2, changePct: pct(cnyKrwVals), color: '#10b981', values: cnyKrwVals }
+          };
+          const meta = { start: labels[0], end: labels[labels.length - 1] };
+          state.chartLabels = labels;
+          state.chartData = chartData;
+          state.chartMeta = meta;
+          state.chartIsLive = true;
+          try { localStorage.setItem(CHART_STORAGE_KEY, JSON.stringify({ labels, data: chartData, meta })); } catch (err) {}
+          document.getElementById('chartDateLabel').textContent = `30D · ${meta.start}–${meta.end} (Frankfurter)`;
+          if (window.innerWidth >= 640 || state.activeView === 'chart') {
+            renderChart();
+          }
+        } catch (err) {
+          // Keep cached 30D chart if present, otherwise labeled static snapshot
         }
       }
 
@@ -1482,13 +1594,16 @@
       }
 
       function renderChart() {
-        const series = INTRADAY_DATA[state.chartPair];
+        const series = (state.chartData && state.chartData[state.chartPair]) || INTRADAY_DATA[state.chartPair];
         const minVal = Math.min(...series.values);
         const maxVal = Math.max(...series.values);
         const latestVal = series.values[series.values.length - 1];
 
         document.getElementById('statLatest').textContent = `${latestVal.toFixed(series.decimals)} ${series.unit}`;
         document.getElementById('statRange').textContent = `${minVal.toFixed(series.decimals)} – ${maxVal.toFixed(series.decimals)}`;
+        document.getElementById('chartDateLabel').textContent = state.chartIsLive && state.chartMeta
+          ? `30D · ${state.chartMeta.start}–${state.chartMeta.end} (Frankfurter)`
+          : t().chartDate;
 
         const changeEl = document.getElementById('statChange');
         const sign = series.changePct >= 0 ? '+' : '';
@@ -1512,7 +1627,7 @@
         chartInstance = new Chart(canvas.getContext('2d'), {
           type: 'line',
           data: {
-            labels: INTRADAY_LABELS,
+            labels: state.chartLabels || INTRADAY_LABELS,
             datasets: [{
               label: series.label,
               data: series.values,
@@ -1613,6 +1728,7 @@
       }
 
       function syncFeeUI() {
+        persistAppState();
         document.getElementById('customFeeInput').value = state.feePct;
         document.querySelectorAll('.fee-pill').forEach((btn) => {
           const match = parseFloat(btn.dataset.fee) === state.feePct;
@@ -1772,6 +1888,7 @@
           state.prevKrwZeroMultiplier = null;
           if (state.krwZeroMultiplier === nextMult) return;
           state.krwZeroMultiplier = nextMult;
+          persistAppState();
           if (state.activeCurrency === 'KRW') {
             state.rawInput = formatInputWithCommas(state.rawInput, nextMult);
             const evaluated = safeEvaluateExpression(state.rawInput);
@@ -1836,12 +1953,14 @@
         const activeEl = document.getElementById(`input-${state.activeCurrency}`);
         skipNextSelect = true;
         activeEl.focus();
+        persistAppState();
         showToast(t().toastAdded(`${CURRENCY_META[state.activeCurrency].symbol}${formatAmount(origAmount, state.activeCurrency)}`), 'success');
       });
 
       document.getElementById('clearBasketBtn').addEventListener('click', () => {
         state.basket = [];
         syncBaseAUD();
+        persistAppState();
         renderConverter(false);
         showToast(t().toastClearedBasket);
       });
@@ -1946,6 +2065,7 @@
         if (Number.isFinite(val) && val > 0) {
           state.rates.KRW = val;
           state.rateSource = 'custom';
+          persistAppState();
           renderConverter(false);
         }
       });
@@ -1955,16 +2075,28 @@
         if (Number.isFinite(val) && val > 0) {
           state.rates.CNY = val;
           state.rateSource = 'custom';
+          persistAppState();
           renderConverter(false);
         }
       });
 
       document.getElementById('resetBaselineBtn').addEventListener('click', () => {
-        state.rates = { ...BASELINE_RATES };
-        state.rateSource = 'baseline';
-        state.rateTimestamp = 'Dec 21';
-        renderConverter(false);
-        showToast(t().toastResetMarket);
+        if (state.lastLiveRates) {
+          state.rates = { ...state.lastLiveRates };
+          state.rateSource = 'live';
+          state.rateTimestamp = state.lastLiveTimestamp || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const currentAmount = safeEvaluateExpression(state.rawInput);
+          if (currentAmount !== null) {
+            state.inputAUD = (currentAmount * getActiveMultiplier(state.activeCurrency)) / state.rates[state.activeCurrency];
+          }
+          syncBaseAUD();
+          persistAppState();
+          renderConverter(false);
+          showToast(t().toastResetMarket, 'success');
+        } else {
+          state.rateSource = 'baseline';
+          fetchLiveRates(false);
+        }
       });
 
       // Live rate fetcher (runs automatically on load and on manual Live button click)
@@ -1983,17 +2115,21 @@
           if (!res.ok) throw new Error('Network response not ok');
           const data = await res.json();
           if (data && data.rates && data.rates.KRW && data.rates.CNY) {
-            state.rates.AUD = 1;
-            state.rates.KRW = Number(data.rates.KRW);
-            state.rates.CNY = Number(data.rates.CNY);
-            // Keep the active currency input value fixed when rates refresh
-            const currentAmount = safeEvaluateExpression(state.rawInput);
-            if (currentAmount !== null) {
-              state.inputAUD = (currentAmount * getActiveMultiplier(state.activeCurrency)) / state.rates[state.activeCurrency];
+            const liveTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            state.lastLiveRates = { AUD: 1, KRW: Number(data.rates.KRW), CNY: Number(data.rates.CNY) };
+            state.lastLiveTimestamp = liveTime;
+            if (!isAuto || state.rateSource !== 'custom') {
+              state.rates = { ...state.lastLiveRates };
+              // Keep the active currency input value fixed when rates refresh
+              const currentAmount = safeEvaluateExpression(state.rawInput);
+              if (currentAmount !== null) {
+                state.inputAUD = (currentAmount * getActiveMultiplier(state.activeCurrency)) / state.rates[state.activeCurrency];
+              }
+              syncBaseAUD();
+              state.rateSource = 'live';
+              state.rateTimestamp = liveTime;
             }
-            syncBaseAUD();
-            state.rateSource = 'live';
-            state.rateTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            persistAppState();
             renderConverter(false);
             if (!isAuto) {
               showToast(t().toastLiveOk, 'success');
@@ -2002,8 +2138,10 @@
             throw new Error('Missing currency pairs');
           }
         } catch (err) {
-          state.rateSource = 'baseline';
-          state.rateTimestamp = t().offline;
+          if (state.rateSource !== 'custom' && !state.lastLiveRates) {
+            state.rateSource = 'baseline';
+          }
+          state.rateTimestamp = state.lastLiveTimestamp ? `${state.lastLiveTimestamp} · ${t().offline}` : t().offline;
           updateBadge();
           if (!isAuto) {
             showToast(t().toastLiveFail, 'error');
@@ -2028,6 +2166,20 @@
 
       // Initial render, auto-detect system language & automatic live rate fetch
       state.lang = detectInitialLang();
+      loadAppState();
+      loadChartCache();
+      // Keep default 100,000 KRW aligned with restored KRW multiplier & rates
+      const initAmt = safeEvaluateExpression(state.rawInput);
+      if (state.krwZeroMultiplier === 1000) {
+        state.rawInput = '100';
+        state.inputAUD = 100000 / state.rates.KRW;
+      } else if (state.krwZeroMultiplier === 1) {
+        state.rawInput = '100,000';
+        state.inputAUD = 100000 / state.rates.KRW;
+      } else if (initAmt !== null) {
+        state.inputAUD = (initAmt * getActiveMultiplier(state.activeCurrency)) / state.rates[state.activeCurrency];
+      }
+      syncBaseAUD();
       applyLanguage();
       loadSaved();
       syncFeeUI();
@@ -2050,6 +2202,7 @@
         document.fonts.ready.then(() => syncKrwZeroUI());
       }
       fetchLiveRates(true);
+      fetchChartHistory();
     })();
   </script>
 </body>
